@@ -38,10 +38,19 @@ function loadCache(locale) {
   return JSON.parse(fs.readFileSync(file, "utf8"));
 }
 
+// translate.mjs metinleri HTML karakter kodları çözülmüş hâliyle (&Uuml; → Ü) önbelleğe yazar
+function decodeEntities(s) {
+  return String(s || "")
+    .replace(/&uuml;/g, "ü").replace(/&Uuml;/g, "Ü")
+    .replace(/&ouml;/g, "ö").replace(/&Ouml;/g, "Ö")
+    .replace(/&ccedil;/g, "ç").replace(/&Ccedil;/g, "Ç")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+}
+
 function trText(cache, text) {
   if (!cache || !text) return text;
-  const hk = hashKey(String(text));
-  return cache[hk] || text;
+  return cache[hashKey(String(text))] || cache[hashKey(decodeEntities(text))] || text;
 }
 
 function trList(cache, arr) {
@@ -75,6 +84,8 @@ function trProducts(cache) {
   return tr.products.map((p) => {
     const out = { ...p };
     out.name = trText(cache, p.name);
+    if (p.seoTitle) out.seoTitle = trText(cache, p.seoTitle);
+    if (p.seoDescription) out.seoDescription = trText(cache, p.seoDescription);
     out.quickSpecs = (p.quickSpecs || []).map((q) => ({ label: trText(cache, q.label), value: trText(cache, q.value) }));
     out.tagline = trText(cache, p.tagline);
     out.intro = trList(cache, p.intro);
@@ -125,6 +136,10 @@ function trSectorGroups(cache) {
   return (tr.sectorGroups || []).map((g) => ({ title: trText(cache, g.title), items: trList(cache, g.items) }));
 }
 
+function trHistory(cache) {
+  return (tr.history || []).map((h) => ({ ...h, title: trText(cache, h.title), text: trText(cache, h.text) }));
+}
+
 function trCertGroups(cache) {
   return (tr.certGroups || []).map((g) => ({
     title: trText(cache, g.title),
@@ -156,6 +171,8 @@ export function loadLocalizedData(locale = "tr") {
     pageMedia: tr.pageMedia,
     sectorGroups: locale === "tr" ? tr.sectorGroups : trSectorGroups(cache),
     certGroups: locale === "tr" ? tr.certGroups : trCertGroups(cache),
+    history: locale === "tr" ? tr.history : trHistory(cache),
+    historyOutro: locale === "tr" ? tr.historyOutro : trText(cache, tr.historyOutro),
     corporate: locale === "tr" ? tr.corporate : {
       vision: trText(cache, tr.corporate?.vision || ""),
       mission: trText(cache, tr.corporate?.mission || ""),
@@ -163,7 +180,8 @@ export function loadLocalizedData(locale = "tr") {
     },
     t: (key, vars = {}) => {
       let s = ui[key] || key;
-      for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, String(v));
+      // Çeviride yer tutucu büyük harfe dönebiliyor ({BRAND}); büyük/küçük harf duyarsız değiştir
+      for (const [k, v] of Object.entries(vars)) s = s.replace(new RegExp(`\\{\\s*${k}\\s*\\}`, "gi"), () => String(v));
       return s;
     },
     trText: (text) => (locale === "tr" ? text : trText(cache, text)),

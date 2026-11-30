@@ -6,9 +6,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { TARGET_LOCALES } from "./locales.mjs";
 import * as trData from "./content-loader.mjs";
+import { fixTerms, DEEPL_CONTEXT } from "./term-fixes.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -27,11 +28,11 @@ const DEEPL_LANG = { en: "EN", ru: "RU", ar: "AR" };
 const TURKISH_CHARS = /[ğüşıöçĞÜŞİÖÇ]/;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-function hashKey(text) {
+export function hashKey(text) {
   return crypto.createHash("sha256").update(String(text)).digest("hex").slice(0, 16);
 }
 
-function decodeEntities(s) {
+export function decodeEntities(s) {
   return String(s || "")
     .replace(/&uuml;/g, "ü").replace(/&Uuml;/g, "Ü")
     .replace(/&ouml;/g, "ö").replace(/&Ouml;/g, "Ö")
@@ -54,16 +55,48 @@ function shouldSkip(text) {
 // Türkçe karakter kontrolü yalnızca geri kalan metinde yapılır, yoksa geçerli çeviriler atılıyordu.
 const withoutProperNouns = (s) => String(s).replace(/\p{Lu}[\p{L}\d.\-]*/gu, "");
 
-function isValidTranslation(source, translated, lang) {
+// {founded}, {brand} gibi yer tutucular çeviride büyük harfe dönebiliyor ({BRAND}); kaynaktaki yazıma geri çevir.
+const PLACEHOLDER = /\{[A-Za-z_]+\}/g;
+export function repairPlaceholders(source, translated) {
+  const wanted = String(source || "").match(PLACEHOLDER);
+  if (!wanted || !translated) return translated;
+  let out = translated;
+  for (const p of wanted) {
+    if (out.includes(p)) continue;
+    const re = new RegExp("\\{\\s*" + p.slice(1, -1) + "\\s*\\}", "i");
+    if (re.test(out)) out = out.replace(re, p);
+  }
+  return out;
+}
+
+export function isValidTranslation(source, translated, lang) {
   if (!translated || translated === source) return false;
   if (/MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(translated)) return false;
+  // Yer tutucusu kaybolan/çevrilen metin ({основано} gibi) sayfada bozuk görünür
+  for (const p of String(source).match(PLACEHOLDER) || []) if (!translated.includes(p)) return false;
   const rest = withoutProperNouns(translated);
   if (lang === "en" && TURKISH_CHARS.test(rest) && TURKISH_CHARS.test(source)) return false;
   if ((lang === "ru" || lang === "ar") && TURKISH_CHARS.test(rest)) return false;
   return true;
 }
 
-function collectStrings() {
+// Önbellekteki mevcut çevirilere terim/yer tutucu düzeltmelerini uygular; değişen girdi sayısını döndürür.
+export function normalizeCache(cache, strings, lang) {
+  let changed = 0;
+  for (const text of strings) {
+    const hk = hashKey(text);
+    const v = cache[hk];
+    if (!v) continue;
+    const fixed = fixTerms(lang, text, repairPlaceholders(text, v));
+    if (fixed !== v) {
+      cache[hk] = fixed;
+      changed += 1;
+    }
+  }
+  return changed;
+}
+
+export function collectStrings() {
   const set = new Set();
   const add = (v) => {
     const d = decodeEntities(v);
@@ -104,9 +137,16 @@ function collectStrings() {
     add(g.title);
     for (const c of g.items || []) add(c.note);
   }
+  for (const h of trData.history || []) {
+    add(h.title);
+    add(h.text);
+  }
+  add(trData.historyOutro);
 
   for (const p of trData.products) {
     addName(p.name);
+    if (p.seoTitle) addName(p.seoTitle);
+    if (p.seoDescription) add(p.seoDescription);
     for (const q of p.quickSpecs || []) {
       add(q.label);
       add(q.value);
@@ -138,11 +178,20 @@ async function deeplTranslate(text, lang, sourceLang = "TR") {
   if (!key) return null;
   const target = DEEPL_LANG[lang];
   const base = key.endsWith(":fx") ? "https://api-free.deepl.com" : "https://api.deepl.com";
-  const res = await fetch(`${base}/v2/translate`, {
-    method: "POST",
-    headers: { Authorization: `DeepL-Auth-Key ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ text: [text], target_lang: target, source_lang: sourceLang }),
-  });
+  const send = (withContext) =>
+    fetch(`${base}/v2/translate`, {
+      method: "POST",
+      headers: { Authorization: `DeepL-Auth-Key ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        text: [text],
+        target_lang: target,
+        source_lang: sourceLang,
+        // Terim bağlamı (çevrilmez, ücretlendirilmez): kızgın yağ = thermal oil, kızgın su = superheated water…
+        ...(withContext ? { context: DEEPL_CONTEXT } : {}),
+      }),
+    });
+  let res = await send(true);
+  if (res.status === 400) res = await send(false); // bağlam parametresi kabul edilmezse bağlamsız dene
   if (!res.ok) return null;
   const data = await res.json();
   return data.translations?.[0]?.text || null;
@@ -199,13 +248,14 @@ async function translateViaEnglish(text, lang, enText) {
 }
 
 async function translateOne(text, lang, enCache) {
-  let out = await translateDirect(text, lang);
+  const polish = (out) => (out ? fixTerms(lang, text, repairPlaceholders(text, out)) : out);
+  let out = polish(await translateDirect(text, lang));
   if (isValidTranslation(text, out, lang)) return out;
 
   if ((lang === "ru" || lang === "ar") && enCache) {
     const en = enCache[hashKey(text)];
     if (en && en !== text) {
-      out = await translateViaEnglish(text, lang, en);
+      out = polish(await translateViaEnglish(text, lang, en));
       if (isValidTranslation(text, out, lang)) return out;
     }
   }
@@ -213,13 +263,13 @@ async function translateOne(text, lang, enCache) {
   return null;
 }
 
-function loadCache(lang) {
+export function loadCache(lang) {
   const file = path.join(I18N_DIR, `cache.${lang}.json`);
   if (!fs.existsSync(file)) return {};
   return JSON.parse(fs.readFileSync(file, "utf8"));
 }
 
-function saveCache(lang, cache) {
+export function saveCache(lang, cache) {
   fs.mkdirSync(I18N_DIR, { recursive: true });
   fs.writeFileSync(path.join(I18N_DIR, `cache.${lang}.json`), JSON.stringify(cache, null, 2), "utf8");
 }
@@ -227,7 +277,8 @@ function saveCache(lang, cache) {
 function buildUi(lang, cache) {
   const out = {};
   for (const [key, tr] of Object.entries(UI_TR)) {
-    out[key] = cache[hashKey(tr)] || tr;
+    // collectStrings metinleri &amp; vb. çözülmüş hâliyle önbelleğe yazar; ham hâliyle de dene
+    out[key] = cache[hashKey(tr)] || cache[hashKey(decodeEntities(tr))] || tr;
   }
   return out;
 }
@@ -253,7 +304,7 @@ function exportTextMaps(strings) {
   }
 }
 
-function finalizeLocales(strings) {
+export function finalizeLocales(strings) {
   for (const lang of TARGET_LOCALES) {
     const cache = loadCache(lang);
     fs.writeFileSync(path.join(I18N_DIR, `ui.${lang}.json`), JSON.stringify(buildUi(lang, cache), null, 2), "utf8");
@@ -280,10 +331,12 @@ async function main() {
 
   for (const lang of TARGET_LOCALES) {
     const cache = loadCache(lang);
+    // Önce düzeltilebilenleri düzelt (terimler, {BRAND} → {brand}), sonra hâlâ geçersiz olanları sil
+    const fixed = normalizeCache(cache, strings, lang);
     const removed = purgeBad(cache, strings, lang);
-    if (removed) {
+    if (fixed || removed) {
       saveCache(lang, cache);
-      console.log(`Translate: ${lang} — ${removed} hatalı girdi silindi`);
+      console.log(`Translate: ${lang} — ${fixed} terim düzeltildi, ${removed} hatalı girdi silindi`);
     }
   }
 
@@ -329,7 +382,10 @@ async function main() {
   finalizeLocales(strings);
 }
 
-main().catch((e) => {
-  console.error(e);
-  process.exit(1);
-});
+// Yalnızca doğrudan çalıştırıldığında çevir (başka betikler yardımcı fonksiyonları içe aktarabilsin)
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  main().catch((e) => {
+    console.error(e);
+    process.exit(1);
+  });
+}

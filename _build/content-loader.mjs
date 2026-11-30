@@ -194,6 +194,15 @@ function normalizeSite(site) {
     sectorGroups: (Array.isArray(site.sectorGroups) ? site.sectorGroups : [])
       .map((g) => ({ title: String(g?.title || ""), items: unwrapList(g?.items, ["item", "sector", "name"]) }))
       .filter((g) => g.title),
+    history: (Array.isArray(site.history) ? site.history : [])
+      .map((h) => ({
+        year: String(h?.year ?? "").trim(),
+        title: String(h?.title ?? "").trim(),
+        text: String(h?.text ?? "").trim(),
+        image: normalizeAssetPath(h?.image),
+      }))
+      .filter((h) => h.year && (h.title || h.text)),
+    historyOutro: String(site.historyOutro || "").trim(),
     certGroups: (Array.isArray(site.certGroups) ? site.certGroups : [])
       .map((g) => ({
         title: String(g?.title || ""),
@@ -254,6 +263,8 @@ export const corporate = site?.corporate ?? defaults.corporate;
 export const pageMedia = site?.pageMedia ?? {};
 export const sectorGroups = site?.sectorGroups ?? [];
 export const certGroups = site?.certGroups ?? [];
+export const history = site?.history ?? [];
+export const historyOutro = site?.historyOutro ?? "";
 export const nav = defaults.nav;
 export const categories = defaults.categories;
 export { products, news };

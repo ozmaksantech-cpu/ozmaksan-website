@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-17T06:00:34.386Z",
+  "updatedAt": "2026-11-30T22:22:56.639Z",
   "products": [
     {
       "slug": "bioatik-kazanlari",
@@ -28,6 +28,19 @@
       "pdf": ""
     },
     {
+      "slug": "jumbomass",
+      "name": "JUMBOmass KATI YAKITLI SICAK SU KAZANLARI",
+      "tagline": "Elle yüklemeli katı yakıtlı, Skoç tipi üç geçişli sıcak su kazanı",
+      "image": "assets/products/jumbomass.jpg",
+      "category": "sicaksu",
+      "subcategory": "kati",
+      "order": 1,
+      "series": "JUMBOmass – OKK",
+      "fuel": "Kömür ve tasarıma uygun diğer katı yakıtlar",
+      "capacity": "100.000 – 1.000.000 kcal/h",
+      "pdf": "assets/catalogs/jumbomass.pdf"
+    },
+    {
       "slug": "kondens-tanklari",
       "name": "KONDENS TANKLARI",
       "tagline": "Buhar Sistemleri İçin Kondens Toplama ve Geri Kazanım Çözümleri",
@@ -39,19 +52,6 @@
       "fuel": "—",
       "capacity": "Projeye özel",
       "pdf": ""
-    },
-    {
-      "slug": "scotchmax",
-      "name": "SCOTCHmax SICAK SU KAZANLARI",
-      "tagline": "Sıvı ve gaz yakıtlı Skoç tip, üç geçişli sıcak su kazanı",
-      "image": "assets/products/scotchmax.jpg",
-      "category": "sicaksu",
-      "subcategory": "sivigaz",
-      "order": 1,
-      "series": "SCOTCHmax – OUPK.S",
-      "fuel": "Sıvı ve Gaz Yakıt",
-      "capacity": "10.000 – 17.500.000 kcal/h",
-      "pdf": "assets/catalogs/scotchmax-teknik-dokuman-2026-11.pdf"
     },
     {
       "slug": "scotchsuper",
@@ -85,7 +85,7 @@
       "tagline": "Spiral borulu, sıvı ve gaz yakıtlı kızgın yağ kazanı (350°C'ye kadar)",
       "image": "assets/products/tempoil.jpg",
       "category": "kizginyag",
-      "subcategory": "",
+      "subcategory": "sivigaz",
       "order": 1,
       "series": "TEMPOIL – KYK",
       "fuel": "Gaz ve Sıvı Yakıt",
@@ -132,12 +132,25 @@
       "pdf": ""
     },
     {
+      "slug": "economass",
+      "name": "ECONOmass KATI YAKITLI SICAK SU KAZANLARI",
+      "tagline": "Elle yüklemeli, karşı basınçlı katı yakıtlı sıcak su kazanı",
+      "image": "assets/products/economass.jpg",
+      "category": "sicaksu",
+      "subcategory": "kati",
+      "order": 2,
+      "series": "ECONOmass – OKBK",
+      "fuel": "Kömür",
+      "capacity": "100.000 – 600.000 kcal/h",
+      "pdf": "assets/catalogs/economass.pdf"
+    },
+    {
       "slug": "oilmass",
       "name": "OILmass KATI YAKITLI KIZGIN YAĞ KAZANLARI",
       "tagline": "Stokerli otomatik yakıt beslemeli katı yakıtlı kızgın yağ kazanı",
       "image": "assets/products/oilmass.jpg",
       "category": "kizginyag",
-      "subcategory": "",
+      "subcategory": "kati",
       "order": 2,
       "series": "OILmass – KKYK",
       "fuel": "Katı Yakıt (Kömür, Odun ve uygun diğer katı yakıtlar)",
@@ -158,17 +171,17 @@
       "pdf": "assets/catalogs/steampack.pdf"
     },
     {
-      "slug": "trinity",
-      "name": "TRINITY SICAK SU KAZANLARI",
-      "tagline": "Sıvı ve gaz yakıtlı üç geçişli sıcak su kazanı",
-      "image": "assets/products/trinity.jpg",
+      "slug": "automass",
+      "name": "AUTOmass KATI YAKITLI SICAK SU KAZANLARI",
+      "tagline": "Otomatik yüklemeli katı yakıtlı sıcak su kazanı",
+      "image": "assets/products/automass.jpg",
       "category": "sicaksu",
-      "subcategory": "sivigaz",
-      "order": 2,
-      "series": "TRINITY – OUPK",
-      "fuel": "Sıvı ve Gaz Yakıt",
-      "capacity": "90.000 – 1.100.000 kcal/h",
-      "pdf": "assets/catalogs/trinity.pdf"
+      "subcategory": "kati",
+      "order": 3,
+      "series": "AUTOmass – OOPK",
+      "fuel": "Katı yakıt",
+      "capacity": "100.000 – 800.000 kcal/h",
+      "pdf": ""
     },
     {
       "slug": "ekonomizer",
@@ -223,30 +236,17 @@
       "pdf": ""
     },
     {
-      "slug": "maxidens",
-      "name": "MAXIDENS YOĞUŞMALI SICAK SU KAZANLARI",
-      "tagline": "Doğalgaz, LPG ve LNG yakıtlı yoğuşmalı sıcak su kazanı",
-      "image": "assets/products/maxidens.jpg",
+      "slug": "akuple-sicak-su-kazani",
+      "name": "AKUPLE KATI YAKITLI SICAK SU KAZANLARI",
+      "tagline": "Otomatik stokerli yakıt beslemeli akuple katı yakıtlı sıcak su kazanı",
+      "image": "assets/products/akuple-sicak-su-kazani.jpg",
       "category": "sicaksu",
-      "subcategory": "sivigaz",
-      "order": 3,
-      "series": "MAXIDENS – OYPK",
-      "fuel": "Doğalgaz / LPG / LNG",
-      "capacity": "100 – 1.500 kW",
-      "pdf": "assets/catalogs/maxidens.pdf"
-    },
-    {
-      "slug": "econox",
-      "name": "ECONOX SICAK SU KAZANLARI",
-      "tagline": "Sıvı ve gaz yakıtlı, ters alev dönüşlü karşı basınçlı sıcak su kazanı",
-      "image": "assets/products/econox.jpg",
-      "category": "sicaksu",
-      "subcategory": "sivigaz",
+      "subcategory": "kati",
       "order": 4,
-      "series": "ECONOX – OPK",
-      "fuel": "Sıvı ve Gaz Yakıt",
-      "capacity": "80.000 – 2.000.000 kcal/h",
-      "pdf": "assets/catalogs/econox.pdf"
+      "series": "AKUPLE",
+      "fuel": "Katı yakıt (fındık kömür, pirina, odun)",
+      "capacity": "500.000 – 3.000.000 kcal/h",
+      "pdf": ""
     },
     {
       "slug": "flas-buhar-tanki",
@@ -288,19 +288,6 @@
       "pdf": ""
     },
     {
-      "slug": "ehwb",
-      "name": "EHWB ELEKTRİKLİ SICAK SU KAZANLARI",
-      "tagline": "Daldırma tipi elektrikli rezistanslı, kabin tipi sıcak su kazanı",
-      "image": "assets/products/ehwb.jpg",
-      "category": "sicaksu",
-      "subcategory": "sivigaz",
-      "order": 5,
-      "series": "EHWB",
-      "fuel": "Elektrik Enerjisi",
-      "capacity": "250 – 1.000 kW",
-      "pdf": ""
-    },
-    {
       "slug": "endustriyel-baca-sistemleri",
       "name": "ENDÜSTRİYEL BACA SİSTEMLERİ",
       "tagline": "Çelik Bacalar · İzoleli Baca Sistemleri",
@@ -327,6 +314,19 @@
       "pdf": ""
     },
     {
+      "slug": "scotchmax",
+      "name": "SCOTCHmax SICAK SU KAZANLARI",
+      "tagline": "Sıvı ve gaz yakıtlı Skoç tip, üç geçişli sıcak su kazanı",
+      "image": "assets/products/scotchmax.jpg",
+      "category": "sicaksu",
+      "subcategory": "sivigaz",
+      "order": 5,
+      "series": "SCOTCHmax – OUPK.S",
+      "fuel": "Sıvı ve Gaz Yakıt",
+      "capacity": "100.000 – 17.500.000 kcal/h",
+      "pdf": "assets/catalogs/scotchmax-teknik-dokuman-2026-11.pdf"
+    },
+    {
       "slug": "baca-gazi-aritma-sistemleri",
       "name": "BACA GAZI ARITMA VE PARTİKÜL TUTMA SİSTEMLERİ",
       "tagline": "Siklon · Multisiklon · Sulu Filtre",
@@ -340,30 +340,30 @@
       "pdf": ""
     },
     {
-      "slug": "jumbomass",
-      "name": "JUMBOmass KATI YAKITLI SICAK SU KAZANLARI",
-      "tagline": "Elle yüklemeli katı yakıtlı, Skoç tipi üç geçişli sıcak su kazanı",
-      "image": "assets/products/jumbomass.jpg",
-      "category": "sicaksu",
-      "subcategory": "kati",
+      "slug": "skoc-tipi-kati-yakitli-buhar-kazani",
+      "name": "SKOÇ TİP KATI YAKITLI BUHAR KAZANLARI",
+      "tagline": "Stokerli otomatik yakıt beslemeli, skoç tip katı yakıtlı buhar kazanı",
+      "image": "assets/products/skoc-tipi-kati-yakitli-buhar-kazani.jpg",
+      "category": "buhar",
+      "subcategory": "",
       "order": 6,
-      "series": "JUMBOmass – OKK",
-      "fuel": "Kömür ve tasarıma uygun diğer katı yakıtlar",
-      "capacity": "100.000 – 1.000.000 kcal/h",
-      "pdf": "assets/catalogs/jumbomass.pdf"
+      "series": "",
+      "fuel": "Katı yakıt",
+      "capacity": "Projeye özel",
+      "pdf": ""
     },
     {
-      "slug": "economass",
-      "name": "ECONOmass KATI YAKITLI SICAK SU KAZANLARI",
-      "tagline": "Elle yüklemeli, karşı basınçlı katı yakıtlı sıcak su kazanı",
-      "image": "assets/products/economass.jpg",
+      "slug": "trinity",
+      "name": "TRINITY SICAK SU KAZANLARI",
+      "tagline": "Sıvı ve gaz yakıtlı üç geçişli sıcak su kazanı",
+      "image": "assets/products/trinity.jpg",
       "category": "sicaksu",
-      "subcategory": "kati",
-      "order": 7,
-      "series": "ECONOmass – OKBK",
-      "fuel": "Kömür",
-      "capacity": "100.000 – 1.000.000 kcal/h",
-      "pdf": "assets/catalogs/economass.pdf"
+      "subcategory": "sivigaz",
+      "order": 6,
+      "series": "TRINITY – OUPK",
+      "fuel": "Sıvı ve Gaz Yakıt",
+      "capacity": "90.000 – 1.100.000 kcal/h",
+      "pdf": "assets/catalogs/trinity.pdf"
     },
     {
       "slug": "kazan-kontrol-otomasyon-sistemleri",
@@ -379,37 +379,50 @@
       "pdf": ""
     },
     {
-      "slug": "automass",
-      "name": "AUTOmass KATI YAKITLI SICAK SU KAZANLARI",
-      "tagline": "Otomatik yüklemeli katı yakıtlı sıcak su kazanı",
-      "image": "assets/products/automass.jpg",
+      "slug": "maxidens",
+      "name": "MAXIDENS YOĞUŞMALI SICAK SU KAZANLARI",
+      "tagline": "Doğalgaz, LPG ve LNG yakıtlı yoğuşmalı sıcak su kazanı",
+      "image": "assets/products/maxidens.jpg",
       "category": "sicaksu",
-      "subcategory": "kati",
-      "order": 8,
-      "series": "AUTOmass – OOPK",
-      "fuel": "Katı yakıt",
-      "capacity": "100.000 – 800.000 kcal/h",
-      "pdf": ""
+      "subcategory": "sivigaz",
+      "order": 7,
+      "series": "MAXIDENS – OYPK",
+      "fuel": "Doğalgaz / LPG / LNG",
+      "capacity": "100 – 1.500 kW",
+      "pdf": "assets/catalogs/maxidens.pdf"
     },
     {
-      "slug": "akuple-sicak-su-kazani",
-      "name": "AKUPLE KATI YAKITLI SICAK SU KAZANLARI",
-      "tagline": "Otomatik stokerli yakıt beslemeli akuple katı yakıtlı sıcak su kazanı",
-      "image": "assets/products/akuple-sicak-su-kazani.jpg",
+      "slug": "econox",
+      "name": "ECONOX SICAK SU KAZANLARI",
+      "tagline": "Sıvı ve gaz yakıtlı, ters alev dönüşlü karşı basınçlı sıcak su kazanı",
+      "image": "assets/products/econox.jpg",
       "category": "sicaksu",
-      "subcategory": "kati",
+      "subcategory": "sivigaz",
+      "order": 8,
+      "series": "ECONOX – OPK",
+      "fuel": "Sıvı ve Gaz Yakıt",
+      "capacity": "80.000 – 2.000.000 kcal/h",
+      "pdf": "assets/catalogs/econox.pdf"
+    },
+    {
+      "slug": "ehwb",
+      "name": "EHWB ELEKTRİKLİ SICAK SU KAZANLARI",
+      "tagline": "Daldırma tipi elektrikli rezistanslı, kabin tipi sıcak su kazanı",
+      "image": "assets/products/ehwb.jpg",
+      "category": "sicaksu",
+      "subcategory": "sivigaz",
       "order": 9,
-      "series": "AKUPLE",
-      "fuel": "Katı yakıt (fındık kömür, pirina, odun)",
-      "capacity": "500.000 – 3.000.000 kcal/h",
+      "series": "EHWB",
+      "fuel": "Elektrik Enerjisi",
+      "capacity": "250 – 1.000 kW",
       "pdf": ""
     }
   ],
   "news": [
     {
-      "slug": "elektrikli-kizgin-su-kazani-ehwb-avantajlari",
-      "title": "Elektrikli Kızgın Su Kazanı (EHWB): Avantajlar ve Kullanım Alanları",
-      "excerpt": "Elektrikli kızgın su kazanları hangi tesisler için idealdir? Emisyon, kurulum ve işletme avantajları.",
+      "slug": "elektrikli-sicak-su-kazani-ehwb-avantajlari",
+      "title": "Elektrikli Sıcak Su Kazanı (EHWB): Avantajlar ve Kullanım Alanları",
+      "excerpt": "Elektrikli sıcak su kazanları hangi tesisler için idealdir? Emisyon, kurulum ve işletme avantajları.",
       "date": "2026-07-08",
       "dateLabel": "08 Tem 2026",
       "image": "assets/media/product-ehwb-catalog.jpg"

@@ -17,7 +17,7 @@ Ziyaretçi tarayıcısı içeriği **GitHub raw** üzerinden okur → Publish so
 ## 1) Cloudflare Pages (önerilen ücretsiz host)
 
 1. [dash.cloudflare.com](https://dash.cloudflare.com) → Workers & Pages → Create → Pages → Connect Git  
-2. Repo: `gokhancanozdemir-oss/ozmaksan`  
+2. Repo: `ozmaksantech-cpu/ozmaksan-website`  
 3. Ayarlar:
    - **Root directory:** `wordpress-site`
    - **Build command:** `node _build/write-catalog.mjs && node _build/build-all.mjs`

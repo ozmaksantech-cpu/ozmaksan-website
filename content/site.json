@@ -452,5 +452,109 @@
         }
       ]
     }
-  ]
+  ],
+  "history": [
+    {
+      "year": "1976",
+      "title": "Kuruluş",
+      "text": "Özmaksan, 1971 Ege Üniversitesi mezunu Makine Mühendisi Ahmet Yağcı tarafından, 1976 yılında Gaziantep'te, mühendislik ve proje ofisi olarak kolektif şirket statüsünde kuruldu."
+    },
+    {
+      "year": "1987",
+      "title": "Üretim kapasitesinin gelişimi",
+      "text": "Gelişen faaliyetleri doğrultusunda Gaziantep KÜSGET Örnek Sanayi Sitesi'ndeki 2.000 m² alana taşınarak üretim faaliyetlerini genişletti."
+    },
+    {
+      "year": "1993",
+      "title": "Marka Tescili",
+      "text": "Özmaksan markasının tescil süreci gerçekleştirildi.",
+      "image": "assets/media/logo-1993.jpg"
+    },
+    {
+      "year": "2003",
+      "title": "Uluslararası pazarlara açılım & İkinci Kuşağın Katılımı",
+      "text": "Özmaksan, ilk ihracatını (4.000 kg/h, 10 bar) Mısır'ın Kahire şehrine gerçekleştirirken, ikinci kuşağın şirkete katılımıyla uluslararası büyüme sürecinde yeni bir döneme adım attı."
+    },
+    {
+      "year": "2004",
+      "title": "EPDK Yetkilendirmesi",
+      "text": "Sanayide doğal gaz kullanımının yaygınlaşmaya başladığı bu dönemde Özmaksan, EPDK tarafından doğal gaz tesisleri alanında yetkilendirilmiş bir kuruluş olarak çok sayıda endüstriyel tesisin doğal gaza dönüşümünü gerçekleştirdi."
+    },
+    {
+      "year": "2005",
+      "title": "Sanayi yatırımı",
+      "text": "Gaziantep 4. Organize Sanayi Bölgesi'nde 7.000 m² alana taşınarak üretim altyapısını ve kapasitesini geliştirdi."
+    },
+    {
+      "year": "2007",
+      "title": "Uluslararası teknik uygunluk",
+      "text": "Buhar kazanlarının CE uygunluk süreçlerini tamamlayarak Avrupa standartlarına uygun üretim alanında önemli bir aşama kaydetti."
+    },
+    {
+      "year": "2007",
+      "title": "TÜBİTAK Destekli Biyokütle Projesi",
+      "text": "Pamuk şifti gibi tarımsal atıkların enerjiye dönüştürülmesini sağlayan kazan sistemi geliştirildi ve proje TÜBİTAK desteği almaya hak kazandı."
+    },
+    {
+      "year": "2008",
+      "title": "Ürün güvenliği ve belgelendirme",
+      "text": "Özmaksan sıcak su kazanları, Çek Cumhuriyeti Engineering Test Institute (SZÚ) laboratuvarlarında gerçekleştirilen verim testleri ile Avrupa standartlarına uygun bulunarak CE işaretli üretme yetkinliğine sahip oldu."
+    },
+    {
+      "year": "2008",
+      "title": "Uluslararası yapılanma",
+      "text": "Kuzey Afrika pazarındaki faaliyetlerini geliştirmek amacıyla Libya'da temsilcilik ofisi açıldı."
+    },
+    {
+      "year": "2009",
+      "title": "Bölgesel büyüme",
+      "text": "Bölgesel pazarlardaki faaliyetlerini genişleterek Suriye'de temsilcilik ofisi açıldı."
+    },
+    {
+      "year": "2012",
+      "title": "Üniversite–Sanayi İş Birliği",
+      "text": "Özmaksan, Korkut Ata Üniversitesi buhar laboratuvarını kurdu. Akademik çalışmalar ile sanayi uygulamaları arasındaki iş birliği desteklendi."
+    },
+    {
+      "year": "2013",
+      "title": "Uluslararası Marka Ödülü",
+      "text": "Özmaksan, geliştirdiği faydalı modeller ve yenilikçi çalışmalarıyla Gaziantep Medya Platformu tarafından düzenlenen organizasyonda Bölgesel ve Uluslararası Marka Ödülü'ne layık görüldü."
+    },
+    {
+      "year": "2013",
+      "title": "Endüstriyel iş birliği",
+      "text": "Özmaksan, Alman Vaillant Group bünyesinde faaliyet gösteren DemirDöküm'ün fason üreticisi olarak üretim iş birliğine başladı."
+    },
+    {
+      "year": "2014",
+      "title": "Yenilikçi Kazan Teknolojileri ve Ar-Ge",
+      "text": "Özmaksan, geliştirdiği Hareketli Izgaralı Akuple Buhar Kazanı projesini TÜBİTAK değerlendirmesine sunarak yenilikçi kazan teknolojileri alanındaki Ar-Ge çalışmalarını ileriye taşıdı."
+    },
+    {
+      "year": "2014",
+      "title": "Kapasite artışı",
+      "text": "Gaziantep 4. Organize Sanayi Bölgesi'ndeki üretim alanı 14.000 m²'ye çıkarıldı."
+    },
+    {
+      "year": "2015",
+      "title": "Enerji Verimli Kazan Teknolojileri",
+      "text": "Özmaksan'ın enerji verimli sıcak su kazanları, Avrupa İmar ve Kalkınma Bankası (EBRD) destekli TurSEFF programı kapsamında uygun ekipman listesine kabul edildi."
+    },
+    {
+      "year": "2018",
+      "title": "Uluslararası Tedarikçi Onayı",
+      "text": "Özmaksan, uluslararası bir kuruluşun tedarikçi değerlendirme süreçlerini başarıyla tamamlayarak onaylı tedarikçi statüsü kazandı; bu iş birliği günümüzde de sürmektedir."
+    },
+    {
+      "year": "2025",
+      "title": "Yeni Kapasite Yatırımı",
+      "text": "Üretim tesisinin alanı 17.000 m²'ye çıkarılarak büyüme ve kapasite geliştirme yatırımları sürdürüldü."
+    },
+    {
+      "year": "2026",
+      "title": "50. Yıl ve Uluslararası Büyüme",
+      "text": "Özmaksan, kuruluşunun 50. yılında endüstriyel buhar kazanları, kızgın su ve kızgın yağ kazanları ile yardımcı sistemler alanındaki faaliyetlerini sürdürürken, Polonya'daki Özmaksan Polska yapılanmasıyla Avrupa pazarındaki varlığını güçlendirdi."
+    }
+  ],
+  "historyOutro": "Bugün Özmaksan, yarım asırlık mühendislik birikimini modern üretim teknolojileri ve uluslararası kalite standartlarıyla birleştirerek faaliyetlerine devam etmektedir."
 }

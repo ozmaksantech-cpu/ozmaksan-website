@@ -286,6 +286,27 @@
   to = "/:lang/urun-endustriyel-depolama-tanklari"
   status = 301
 
+# Aralık 2026: EHWB haberi (elektrikli sıcak su kazanı) yeni adrese taşındı
+[[redirects]]
+  from = "/haber-elektrikli-kizgin-su-kazani-ehwb-avantajlari"
+  to = "/haber-elektrikli-sicak-su-kazani-ehwb-avantajlari"
+  status = 301
+
+[[redirects]]
+  from = "/:lang/haber-elektrikli-kizgin-su-kazani-ehwb-avantajlari"
+  to = "/:lang/haber-elektrikli-sicak-su-kazani-ehwb-avantajlari"
+  status = 301
+
+[[redirects]]
+  from = "/haber-elektrikli-kizgin-su-kazani-ehwb-avantajlari.html"
+  to = "/haber-elektrikli-sicak-su-kazani-ehwb-avantajlari"
+  status = 301
+
+[[redirects]]
+  from = "/:lang/haber-elektrikli-kizgin-su-kazani-ehwb-avantajlari.html"
+  to = "/:lang/haber-elektrikli-sicak-su-kazani-ehwb-avantajlari"
+  status = 301
+
 # Decap CMS SPA
 [[redirects]]
   from = "/admin/*"

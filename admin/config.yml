@@ -57,6 +57,8 @@ collections:
           - { label: Katı Yakıtlı, value: kati }
       - { label: Sıra, name: order, widget: number, value_type: int, required: false, hint: "Kategori içindeki sıra (1, 2, 3…). Menüde ve ürünler sayfasında bu sırayla görünür." }
       - { label: "Ürün serisi | Model kodu", name: series, widget: string, required: false, hint: "Örnek: ECONOX – OPK. Ürün sayfasında hızlı özelliklerin en üstünde görünür; çevrilmez." }
+      - { label: "SEO: sayfa başlığı", name: seoTitle, widget: string, required: false, hint: "Boş bırakılırsa ürün adı + kategori kullanılır" }
+      - { label: "SEO: meta açıklaması", name: seoDescription, widget: text, required: false, hint: "Google sonuçlarında görünen kısa açıklama (yaklaşık 150 karakter)" }
       - label: Hızlı özellikler
         name: quickSpecs
         widget: list
@@ -325,13 +327,26 @@ collections:
                 buttons: [bold, italic]
                 editor_components: []
                 modes: [rich_text]
-              - label: Şirketlerimiz
+              - label: Değerlerimiz
                 name: companies
                 widget: markdown
                 required: false
+                hint: "Kurumsal sayfasında 'Değerlerimiz' kartı (alan adı eski sürümden kaldı)"
                 buttons: [bold, italic]
                 editor_components: []
                 modes: [rich_text]
+          - label: Tarihçe (Kurumsal sayfası)
+            name: history
+            widget: list
+            required: false
+            collapsed: true
+            summary: "{{fields.year}} · {{fields.title}}"
+            fields:
+              - { label: Yıl, name: year, widget: string }
+              - { label: Başlık, name: title, widget: string }
+              - { label: Metin, name: text, widget: text }
+              - { label: Görsel (isteğe bağlı), name: image, widget: image, required: false, media_folder: ../assets/media, public_folder: /assets/media, choose_url: false }
+          - { label: Tarihçe kapanış cümlesi, name: historyOutro, widget: text, required: false }
           - label: Sayfa görselleri
             name: pageMedia
             widget: object
@@ -339,6 +354,7 @@ collections:
             collapsed: true
             fields:
               - { label: Anasayfa hakkımızda, name: homeAbout, widget: image, required: false, media_folder: ../assets/media, public_folder: /assets/media, choose_url: false }
+              - { label: Kurumsal hakkımızda (fabrika fotoğrafı), name: corporateAbout, widget: image, required: false, media_folder: ../assets/media, public_folder: /assets/media, choose_url: false }
               - { label: Kurumsal bant, name: heroCorporate, widget: image, required: false, media_folder: ../assets/media, public_folder: /assets/media, choose_url: false }
               - { label: Ürünler bant, name: heroProducts, widget: image, required: false, media_folder: ../assets/media, public_folder: /assets/media, choose_url: false }
               - { label: Haberler bant, name: heroNews, widget: image, required: false, media_folder: ../assets/media, public_folder: /assets/media, choose_url: false }

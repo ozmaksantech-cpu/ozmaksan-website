@@ -1,0 +1,34 @@
+{
+  "slug": "skoc-tipi-kati-yakitli-buhar-kazani",
+  "name": "SKOÇ TİP KATI YAKITLI BUHAR KAZANLARI",
+  "series": "",
+  "category": "buhar",
+  "order": 6,
+  "tagline": "Stokerli otomatik yakıt beslemeli, skoç tip katı yakıtlı buhar kazanı",
+  "quickSpecs": [
+    {
+      "label": "Ürün Tipi",
+      "value": "Skoç tip katı yakıtlı buhar kazanı"
+    },
+    {
+      "label": "Yakıt Besleme",
+      "value": "Stokerli, otomatik helezon beslemeli"
+    },
+    {
+      "label": "Tasarım",
+      "value": "Projeye özel"
+    }
+  ],
+  "intro": "Özmaksan Skoç Tip Katı Yakıtlı Buhar Kazanları, skoç tipi buhar kazanlarının duman gazı geçiş prensibini katı yakıta uygun stokerli yanma sistemiyle birleştirerek endüstriyel tesislerin buhar ihtiyacını katı yakıtla karşılamak üzere tasarlanır.\n\nKatı yakıt, yakıt bunkerinden otomatik helezon sistemiyle yanma bölümüne kontrollü olarak iletilir; yanma havası fan aracılığıyla sağlanır. Kazan; kapasite, çalışma basıncı ve yakıt özelliklerine göre projeye özel olarak boyutlandırılır.\n\nKapasite seçenekleri ve ayrıntılı teknik bilgi için lütfen firmamızla iletişime geçiniz.",
+  "features": "",
+  "fuel": "Katı yakıt",
+  "type": "Skoç tip katı yakıtlı buhar kazanı",
+  "capacity": "Projeye özel",
+  "pressure": "—",
+  "efficiency": "—",
+  "image": "assets/products/skoc-tipi-kati-yakitli-buhar-kazani.jpg",
+  "images": [
+    "assets/products/skoc-tipi-kati-yakitli-buhar-kazani-2.jpg"
+  ],
+  "pdf": ""
+}

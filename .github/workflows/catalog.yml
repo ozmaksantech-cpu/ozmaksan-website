@@ -11,6 +11,10 @@ on:
       - "content/products/**"
       - "content/news/**"
       - "content/site.json"
+      # Çeviri mantığı veya arayüz metinleri değişince önbelleği de güncelle
+      - "_build/translate.mjs"
+      - "_build/term-fixes.mjs"
+      - "_build/i18n/ui.tr.json"
   workflow_dispatch: {}
 
 concurrency:

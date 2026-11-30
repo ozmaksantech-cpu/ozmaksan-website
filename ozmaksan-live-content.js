@@ -197,18 +197,29 @@
     return false;
   }
 
+  // translate.mjs ile aynı: önbellek anahtarı HTML karakter kodları çözülmüş metinden (&Uuml; → Ü) üretilir
+  function decodeEntities(s) {
+    return String(s == null ? "" : s)
+      .replace(/&uuml;/g, "ü").replace(/&Uuml;/g, "Ü")
+      .replace(/&ouml;/g, "ö").replace(/&Ouml;/g, "Ö")
+      .replace(/&ccedil;/g, "ç").replace(/&Ccedil;/g, "Ç")
+      .replace(/&nbsp;/g, " ")
+      .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+  }
+
   var translateMemo = {};
   function translateText(text, lang) {
     if (!lang || lang === "tr" || skipTranslate(text)) return Promise.resolve(text);
     var memoKey = lang + "::" + text;
     if (translateMemo[memoKey]) return translateMemo[memoKey];
 
-    var p = sha256Hex16(text)
-      .then(function (hash) {
+    var decoded = decodeEntities(text);
+    var p = Promise.all([sha256Hex16(text), decoded !== text ? sha256Hex16(decoded) : Promise.resolve(null)])
+      .then(function (hashes) {
         return getI18nCache(lang).then(function (cache) {
-          var cached = hash && cache ? cache[hash] : null;
+          var cached = cache ? (hashes[0] && cache[hashes[0]]) || (hashes[1] && cache[hashes[1]]) : null;
           if (cached) return cached;
-          return liveTranslate(text, lang).then(function (out) { return out || text; });
+          return liveTranslate(decoded, lang).then(function (out) { return out || text; });
         });
       })
       .catch(function () { return text; });

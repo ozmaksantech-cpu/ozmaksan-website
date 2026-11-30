@@ -20,6 +20,7 @@ if git diff --quiet "$CACHED_COMMIT_REF" "$COMMIT_REF" -- . \
   ':!assets/catalogs/**' \
   ':!assets/uploads/**' \
   ':!_build/translate.mjs' \
+  ':!_build/term-fixes.mjs' \
   ':!_build/should-build.sh' \
   ':!.github/**' \
   ':!*.md'

@@ -35,9 +35,9 @@ export const nav = [
 ];
 
 export const categories = [
-  { key: "buhar", label: "Buhar Kazanları", desc: "Skoç tip, ön ocaklı ve elektrikli buhar kazanları." },
+  { key: "buhar", label: "Buhar Kazanları", desc: "Skoç tip, karşı basınçlı, katı yakıtlı ve ön ocaklı buhar kazanları ile mobil buhar kazan daireleri." },
   { key: "kizginsu", label: "Kızgın Su Kazanları", desc: "Skoç tip ve endüstriyel kızgın su kazanları." },
-  { key: "sicaksu", label: "Sıcak Su Kazanları", desc: "Sıvı/gaz yakıtlı, katı yakıtlı, yoğuşmalı ve elektrikli sıcak su kazanları." },
+  { key: "sicaksu", label: "Sıcak Su Kazanları", desc: "Katı yakıtlı ve sıvı/gaz yakıtlı sıcak su kazanları; yoğuşmalı ve elektrikli modeller dahil." },
   { key: "kizginyag", label: "Kızgın Yağ Kazanları", desc: "Sıvı/gaz yakıtlı ve katı yakıtlı kızgın yağ kazanları." },
   { key: "enerji", label: "Enerji Geri Kazanım Sistemleri", desc: "Biyokütle, atık ısı kazanları, ekonomizerler ve reküperatörler." },
   { key: "yardimci", label: "Kazan Yardımcı Sistemleri", desc: "Kondens tankları, degazörler, kızgın yağ rezerv tankları, flaş buhar tankları, baca ve baca gazı arıtma sistemleri, kazan otomasyonu." },

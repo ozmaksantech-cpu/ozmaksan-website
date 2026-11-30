@@ -13,7 +13,7 @@ const locale = getLocale(localeCode);
 const {
   company, nav, categories, products, auxiliaries, certs, sectors,
   references, faq, about, exportCountries, news, t, trText,
-  featuredProducts, referencesFile, corporate, pageMedia, sectorGroups, certGroups,
+  featuredProducts, referencesFile, corporate, pageMedia, sectorGroups, certGroups, history, historyOutro,
 } = loadLocalizedData(localeCode);
 const relRoot = localeCode === "tr" ? "" : "..";
 const outRoot = localeCode === "tr" ? ROOT : path.join(ROOT, localeCode);
@@ -104,7 +104,6 @@ function sectionHead(label, titleHtml, desc = "", center = true) {
 }
 
 /* ---------- ürün grupları (kategori → alt grup → ürün) ---------- */
-const SUBCAT_ORDER = ["sivigaz", "kati"];
 function groupProducts(items) {
   const groups = [];
   for (const p of items) {
@@ -113,7 +112,9 @@ function groupProducts(items) {
     if (!g) groups.push((g = { key, items: [] }));
     g.items.push(p);
   }
-  return groups.sort((a, b) => SUBCAT_ORDER.indexOf(a.key) - SUBCAT_ORDER.indexOf(b.key));
+  // Ürünler zaten "order" alanına göre sıralı; grup sırası da en küçük sıra numarasına göre oluşur
+  // (ör. sıcak suda önce Katı Yakıtlılar, kızgın yağda önce Sıvı/Gaz — ana kategori listesindeki gibi)
+  return groups;
 }
 const CARET = '<svg class="caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
 
@@ -309,7 +310,7 @@ function homeMain(mode) {
           <p data-live-site="faq.${i}.a">${mdInline(f.a)}</p>
         </details>`).join("\n        ");
 
-  return `    <section class="hero" aria-label="Ana tanıtım">
+  return `    <section class="hero" aria-label="${esc(t("aria.hero"))}">
       <div class="hero-media">
         <video class="hero-video" autoplay muted loop playsinline webkit-playsinline
           preload="auto"
@@ -411,7 +412,7 @@ function homeMain(mode) {
       <div class="container">
         ${sectionHead(t("home.export"), t("home.exportTitle", { count: exportCountries.length }), t("home.exportDesc"))}
         <div class="export-map-wrap reveal-scale">
-          <div id="export-map" class="export-map" role="img" aria-label="${esc(company.brand)} ihracat haritası">
+          <div id="export-map" class="export-map" role="img" aria-label="${esc(t("aria.exportMap", { brand: company.brand }))}">
             ${exportSvg}
           </div>
           <div class="export-map-legend">
@@ -585,12 +586,34 @@ function kurumsalMain(mode) {
   ].filter(([, text]) => text)
     .map(([title, text, key]) => `<div class="mission-card reveal"><h3>${esc(title)}</h3><div data-live-site="${key}">${mdBlocks(text)}</div></div>`)
     .join("\n        ");
+  // Tarihçe (site.json → history): yıl, başlık, metin; istenirse küçük görsel (ör. 1993 logosu)
+  const timeline = history
+    .map((h, i) => `<li class="timeline-item reveal">
+            <span class="timeline-year">${esc(h.year)}</span>
+            <div class="timeline-body">
+              ${h.image ? `<img class="timeline-img" src="${asset(mode, h.image)}" alt="${esc(`${company.brand} ${h.year}`)}" loading="lazy" />` : ""}
+              <h3 data-live-site="history.${i}.title">${esc(h.title)}</h3>
+              <p data-live-site="history.${i}.text">${mdInline(h.text)}</p>
+            </div>
+          </li>`)
+    .join("\n          ");
+  const historySection = history.length
+    ? `<section class="section history" id="tarihce">
+      <div class="container">
+        ${sectionHead(t("history.label"), t("history.title"), t("history.desc"))}
+        <ol class="timeline">
+          ${timeline}
+        </ol>
+        ${historyOutro ? `<p class="timeline-outro reveal" data-live-site="historyOutro">${mdInline(historyOutro)}</p>` : ""}
+      </div>
+    </section>`
+    : "";
 
   return `    ${pageHero(mode, t("page.corporate"), t("page.corporateTitle"), t("page.corporateDesc"), "corporate-wide.jpg", "heroCorporate")}
     <section class="section about">
       <div class="container about-grid">
         <div class="about-visual reveal-left">
-          <div class="about-img-stack"><img src="${asset(mode, "assets/media/factory-production.jpg")}" alt="${esc(company.brand)} üretim hattı" loading="lazy" /></div>
+          <div class="about-img-stack"><img src="${asset(mode, pageMedia?.corporateAbout || "assets/media/factory-2026.jpg")}" alt="${esc(t("page.factoryAlt"))}" loading="lazy" /></div>
           <div class="about-float-card"><strong>17.000</strong><span>${esc(t("page.productionAreaBadge"))}</span></div>
         </div>
         <div class="about-text reveal-right">
@@ -601,6 +624,7 @@ function kurumsalMain(mode) {
         </div>
       </div>
     </section>
+    ${historySection}
     <section class="section sectors">
       <div class="container">
         ${sectionHead(t("page.values"), t("page.valuesTitle"))}
@@ -719,7 +743,7 @@ function sertifikalarMain(mode) {
   return `    ${pageHero(mode, t("nav.certs"), t("page.certsTitle"), t("page.certsDesc"), "factory-hall.jpg", "heroCerts")}
     <section class="section">
       <div class="container">
-        <figure class="certs-banner reveal"><img src="${asset(mode, "assets/media/certs-banner.jpg")}" alt="${esc(company.brand)} sertifika ve onay logoları" loading="lazy" /></figure>
+        <figure class="certs-banner reveal"><img src="${asset(mode, "assets/media/certs-banner.jpg")}" alt="${esc(t("alt.certsBanner", { brand: company.brand }))}" loading="lazy" /></figure>
         <p class="lead reveal">${esc(t("page.certsLead"))}</p>
         <div class="cert-groups">
         ${grid}
@@ -878,13 +902,13 @@ function staticDoc({ title, description, active, main, pageSlug = active }) {
 /* ---------- page registry ---------- */
 const pages = [
   { slug: "index", title: t("meta.indexTitle", { brand: company.brand }), description: t("meta.indexDesc"), active: "index", main: homeMain, front: true },
-  { slug: "kurumsal", title: `${t("nav.corporate")} | ${company.brand}`, description: trText("ÖZMAKSAN kurumsal: 1976'dan beri Gaziantep'te basınçlı kap ve kazan üretimi, 17.000 m² tesis, uzman mühendis kadrosu."), active: "kurumsal", main: kurumsalMain },
-  { slug: "urunler", title: `${t("nav.products")} | ${company.brand}`, description: trText("Buhar kazanları, kızgın su ve kızgın yağ kazanları, sıcak su kazanları ve enerji geri kazanım ekipmanları."), active: "urunler", main: urunlerMain },
-  { slug: "haberler", title: `${t("nav.news")} | ${company.brand}`, description: trText("ÖZMAKSAN haberleri: projeler, etkinlikler, AR-GE çalışmaları ve sektörel duyurular."), active: "haberler", main: haberlerMain },
-  { slug: "referanslar", title: `${t("nav.references")} | ${company.brand}`, description: trText("Mercedes-Benz, Coca-Cola, Aygaz, Emirates, Weatherford, TPAO, TOKİ ve daha fazlası — yurt içi ve yurt dışı referanslar."), active: "referanslar", main: referanslarMain },
-  { slug: "sertifikalar", title: `${t("nav.certs")} | ${company.brand}`, description: trText("CE, ISO 9001, TSE, ASME, AD 2000 Merkblatt, TÜV, EPDK, Türk Loydu ve daha fazlası."), active: "sertifikalar", main: sertifikalarMain },
+  { slug: "kurumsal", title: `${t("nav.corporate")} | ${company.brand}`, description: t("meta.kurumsalDesc"), active: "kurumsal", main: kurumsalMain },
+  { slug: "urunler", title: `${t("nav.products")} | ${company.brand}`, description: t("meta.urunlerDesc"), active: "urunler", main: urunlerMain },
+  { slug: "haberler", title: `${t("nav.news")} | ${company.brand}`, description: t("meta.haberlerDesc"), active: "haberler", main: haberlerMain },
+  { slug: "referanslar", title: `${t("nav.references")} | ${company.brand}`, description: t("meta.referanslarDesc"), active: "referanslar", main: referanslarMain },
+  { slug: "sertifikalar", title: `${t("nav.certs")} | ${company.brand}`, description: t("meta.sertifikalarDesc"), active: "sertifikalar", main: sertifikalarMain },
   { slug: "sektorler", title: `${t("page.sectors")} | ${company.brand}`, description: t("page.sectorsDesc"), active: "sektorler", main: sektorlerMain },
-  { slug: "iletisim", title: `${t("nav.contact")} | ${company.brand}`, description: trText("ÖZMAKSAN Gaziantep: 4. OSB Başpınar. Telefon, e-posta ve teklif formu."), active: "iletisim", main: iletisimMain },
+  { slug: "iletisim", title: `${t("nav.contact")} | ${company.brand}`, description: t("meta.iletisimDesc"), active: "iletisim", main: iletisimMain },
 ];
 
 /* ---------- write static site ---------- */
@@ -894,8 +918,9 @@ for (const pg of pages) {
 }
 for (const p of products) {
   const html = staticDoc({
-    title: `${p.name} — ${categories.find((c) => c.key === p.category).label} | ${company.brand}`,
-    description: `${p.name}: ${p.tagline}. ${p.capacity}. ${p.fuel}.`,
+    title: p.seoTitle || `${p.name} — ${categories.find((c) => c.key === p.category).label} | ${company.brand}`,
+    description: p.seoDescription
+      || [`${p.name}: ${p.tagline}`, p.capacity, p.fuel].filter((x) => x && x !== "—" && !/^projeye özel$/i.test(x)).join(". ") + ".",
     active: "urunler",
     main: productMain("static", p),
     pageSlug: productSlug(p),
