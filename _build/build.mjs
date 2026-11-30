@@ -335,7 +335,7 @@ function homeMain(mode) {
     <section class="section about">
       <div class="container about-grid">
         <div class="about-visual reveal-left">
-          <div class="about-img-stack"><img src="${asset(mode, pageMedia?.homeAbout || "assets/media/home-factory.jpg")}" alt="${esc(company.brand)} Gaziantep üretim tesisi ve kontrol panelleri" loading="lazy" /></div>
+          <div class="about-img-stack"><img src="${asset(mode, pageMedia?.homeAbout || "assets/media/home-factory.jpg")}" alt="${esc(t("alt.homeAbout", { brand: company.brand }))}" loading="lazy" /></div>
           <div class="about-float-card"><strong>${esc(t("home.exportBadgeValue"))}</strong><span>${esc(t("home.exportBadgeLabel"))}</span></div>
         </div>
         <div class="about-text reveal-right">
