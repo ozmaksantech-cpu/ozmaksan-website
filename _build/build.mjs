@@ -236,22 +236,17 @@ ${main}
   ${footer(mode)}`;
 }
 
-function productCard(mode, p) {
-  const chips = [p.fuel, p.capacity].filter((x) => x && x !== "—").slice(0, 2)
-    .map((c) => `<span>${esc(c)}</span>`).join("");
-  return `<article class="product-card reveal" data-product-slug="${esc(p.slug)}">
-        <a class="product-card-media" href="${link(mode, productSlug(p))}">
-          <img src="${asset(mode, p.image)}" alt="${esc(p.name)}" loading="lazy" />
-        </a>
-        <div class="product-card-body">
-          ${p.series ? `<span class="product-series">${esc(p.series)}</span>` : ""}
-          <h3><a href="${link(mode, productSlug(p))}">${esc(p.name)}</a></h3>
+// Ürün kartı haber kartıyla aynı sade yapıda: görsel, seri kodu (haberdeki tarih yerinde), ad, kısa açıklama, İncele.
+// anchorId: Ürünler sayfasında her kategorinin ilk kartı menüdeki "urunler#buhar" bağlantılarının hedefidir.
+function productCard(mode, p, anchorId = "") {
+  const href = link(mode, productSlug(p));
+  return `<article class="news-card product-tile reveal"${anchorId ? ` id="${esc(anchorId)}"` : ""} data-product-slug="${esc(p.slug)}">
+        <a class="news-card-media" href="${href}"><img src="${asset(mode, p.image)}" alt="${esc(p.name)}" loading="lazy" /></a>
+        <div class="news-card-body">
+          <span class="news-date">${p.series ? esc(p.series) : "&nbsp;"}</span>
+          <h3><a href="${href}">${esc(p.name)}</a></h3>
           <p>${esc(p.tagline)}</p>
-          <div class="product-chips">${chips}</div>
-          <div class="product-card-actions">
-            <a href="${link(mode, productSlug(p))}" class="product-link">${esc(t("product.view"))} ${ICON.arrow}</a>
-            ${p.pdf ? `<a href="${asset(mode, p.pdf)}" target="_blank" rel="noopener" class="product-pdf">${esc(t("product.catalog"))}</a>` : ""}
-          </div>
+          <a href="${href}" class="news-link">${esc(t("product.view"))} ${ICON.arrow}</a>
         </div>
       </article>`;
 }
@@ -444,39 +439,23 @@ function homeMain(mode) {
 
 /* ---------- page: urunler ---------- */
 function urunlerMain(mode) {
-  // Her kategori bir "çekmece": başlığa tıklayınca ürünler açılır (<details>, JS gerektirmez)
-  const drawers = categories
-    .map((c) => {
-      const items = products.filter((p) => p.category === c.key);
-      if (!items.length) return "";
-      const body = groupProducts(items)
-        .map((g) => `${g.key ? `<h3 class="prod-subcat">${esc(t(`subcat.${g.key}`))}</h3>` : ""}
-            <div class="products-grid">
-            ${g.items.map((p) => productCard(mode, p)).join("\n            ")}
-            </div>`)
-        .join("\n            ");
-      return `<details class="prod-drawer" id="${c.key}">
-          <summary>
-            <span class="prod-drawer-text">
-              <span class="prod-drawer-title">${esc(c.label)}</span>
-              <span class="prod-drawer-desc">${esc(c.desc)}</span>
-            </span>
-            <span class="prod-drawer-count">${esc(t("cat.productCount", { count: items.length }))}</span>
-            <span class="prod-drawer-icon" aria-hidden="true">${CARET}</span>
-          </summary>
-          <div class="prod-drawer-body">
-            ${body}
-          </div>
-        </details>`;
+  // Haberler sayfası gibi düz ızgara, kategori başlığı yok. Sıra: kategori → alt grup → ürün "sıra" alanı.
+  const inCategories = categories.flatMap((c) =>
+    groupProducts(products.filter((p) => p.category === c.key)).flatMap((g) => g.items));
+  const ordered = [...inCategories, ...products.filter((p) => !inCategories.includes(p))];
+  const anchored = new Set();
+  const cards = ordered
+    .map((p) => {
+      const anchor = p.category && !anchored.has(p.category) ? (anchored.add(p.category), p.category) : "";
+      return productCard(mode, p, anchor);
     })
-    .filter(Boolean)
     .join("\n        ");
 
   return `    ${pageHero(mode, t("page.products"), t("page.productsTitle"), t("page.productsDesc"), "factory-production.jpg", "heroProducts")}
     <section class="section products-page-section">
       <div class="container">
-        <div class="prod-drawers">
-        ${drawers}
+        <div class="news-grid news-grid-all">
+        ${cards}
         </div>
       </div>
     </section>

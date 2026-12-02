@@ -86,19 +86,16 @@
     if (e.key === "Escape") setDrawer(false);
   });
 
-  /* ── Ürünler sayfası: #kategori ile gelinince o çekmeceyi aç ── */
-  function openDrawerFromHash() {
+  /* ── Ürünler sayfası: #kategori ile gelinince o kategorinin ilk ürün kartına kaydır ── */
+  // Görseller yüklenince yerleşim kayabildiği için sayfa yüklendiğinde konumu tekrar düzelt
+  const categoryTarget = () => {
     const id = decodeURIComponent(location.hash.slice(1));
-    const drawer = id && document.getElementById(id);
-    if (!drawer || !drawer.matches("details.prod-drawer")) return null;
-    drawer.open = true;
-    return drawer;
+    const el = id && document.getElementById(id);
+    return el && el.matches(".product-tile") ? el : null;
+  };
+  if (categoryTarget()) {
+    window.addEventListener("load", () => categoryTarget()?.scrollIntoView({ block: "start" }));
   }
-  // İlk açılışta tarayıcı, çekmece açılmadan önce kaydırıyor; görseller yüklenince tekrar kaydır
-  if (openDrawerFromHash()) {
-    window.addEventListener("load", () => openDrawerFromHash()?.scrollIntoView({ block: "start" }));
-  }
-  window.addEventListener("hashchange", () => openDrawerFromHash()?.scrollIntoView({ behavior: "smooth", block: "start" }));
 
   /* ── Language dropdown ── */
   const langSwitcher = document.querySelector(".lang-switcher");
@@ -294,7 +291,7 @@
     animateRing();
 
     const hoverTargets = document.querySelectorAll(
-      "a, button, .product-card, .refs-marquee-item, .cert-card, .sector-pill, .export-country-chip, .process-step, summary, input, textarea, label"
+      "a, button, .product-tile, .refs-marquee-item, .cert-card, .sector-pill, .export-country-chip, .process-step, summary, input, textarea, label"
     );
     hoverTargets.forEach((el) => {
       el.addEventListener("mouseenter", () => document.body.classList.add("cursor-hover"));
