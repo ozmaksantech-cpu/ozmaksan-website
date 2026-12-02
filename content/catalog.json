@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-02T10:16:30.714Z",
+  "updatedAt": "2026-12-02T10:17:40.233Z",
   "products": [
     {
       "slug": "bioatik-kazanlari",
@@ -237,7 +237,7 @@
     },
     {
       "slug": "akuple-sicak-su-kazani",
-      "name": "AKUPLE KATI YAKITLI SICAK SU KAZANLARI (2)",
+      "name": "AKUPLE KATI YAKITLI SICAK SU KAZANLARI",
       "tagline": "Otomatik stokerli yakıt beslemeli akuple katı yakıtlı sıcak su kazanı",
       "image": "assets/products/akuple-sicak-su-kazani.jpg",
       "category": "sicaksu",
