@@ -95,12 +95,25 @@ const ICON = {
   web: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 010 20M12 2a15 15 0 000 20"/></svg>',
 };
 
-function sectionHead(label, titleHtml, desc = "", center = true) {
-  return `<div class="section-head ${center ? "center" : ""} reveal">
+// Bölüm başı sola hizalı; etiket kalır (ör. müşterinin istediği "Üretim Anlayışımız")
+function sectionHead(label, titleHtml, desc = "") {
+  return `<div class="section-head">
     <span class="section-label">${esc(label)}</span>
     <h2 class="section-title">${titleHtml}</h2>
     ${desc ? `<p class="section-desc">${esc(desc)}</p>` : ""}
   </div>`;
+}
+
+// Sayılar HTML'de gerçek değeriyle; dile göre binlik ayırıcı ("17.000", "17,000", "17 000")
+const numberFmt = new Intl.NumberFormat(localeCode === "ar" ? "ar-u-nu-latn" : localeCode, { maximumFractionDigits: 0 });
+function statsHtml() {
+  return about.stats
+    .map((s) => {
+      const n = numberFmt.format(Number(s.value) || 0);
+      const value = s.prefix === "%" && localeCode !== "tr" ? `${n}%` : `${s.prefix || ""}${n}${s.suffix || ""}`;
+      return `<div class="stat"><strong>${esc(value)}</strong><span>${esc(s.label)}</span></div>`;
+    })
+    .join("");
 }
 
 /* ---------- ürün grupları (kategori → alt grup → ürün) ---------- */
@@ -118,7 +131,14 @@ function groupProducts(items) {
 }
 const CARET = '<svg class="caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
 
-/* Başlıktaki çekmeceli "Ürünler" menüsü: masaüstünde kategori → ürün kademeli menü, mobilde akordeon */
+// Ürünler sayfası ve menü aynı sırayı kullanır: kategori → alt grup → ürün "sıra" alanı
+function productsInOrder() {
+  const inCategories = categories.flatMap((c) =>
+    groupProducts(products.filter((p) => p.category === c.key)).flatMap((g) => g.items));
+  return [...inCategories, ...products.filter((p) => !inCategories.includes(p))];
+}
+
+/* Başlıktaki "Ürünler" menüsü: solda kategoriler, sağda seçili kategorinin ürünleri; mobilde akordeon */
 function productsDrawer(mode) {
   const cats = categories
     .map((c) => {
@@ -163,7 +183,7 @@ function header(mode, active, pageSlug = active) {
   return `<header class="site-header" id="top">
     <div class="header-inner">
       <a href="${link(mode, "index")}" class="logo">
-        <img src="${asset(mode, "ozmaksan-logo.png")}" alt="${esc(company.brand)} — ${esc(company.slogan)}" width="320" height="106" />
+        <img src="${asset(mode, "assets/media/logo-cropped.png")}" alt="${esc(company.brand)} — ${esc(company.slogan)}" width="213" height="44" />
       </a>
       <nav class="main-nav" aria-label="${esc(t("aria.mainNav"))}">
         ${links}
@@ -195,7 +215,7 @@ function footer(mode) {
   return `<footer class="site-footer">
     <div class="container footer-grid">
       <div class="footer-brand">
-        <img src="${asset(mode, "ozmaksan-logo.png")}" alt="${esc(company.brand)}" width="200" height="66" />
+        <img src="${asset(mode, "assets/media/logo-cropped.png")}" alt="${esc(company.brand)}" width="190" height="40" />
         <p>${t("footer.blurb", { founded: company.founded })}</p>
         ${social}
       </div>
@@ -220,16 +240,14 @@ function footer(mode) {
       <div class="container">
         <p>© ${new Date().getFullYear()} ${esc(company.legalName)} — ${esc(t("footer.rights"))}</p>
         <p>${esc(company.slogan)} · <span>${esc(company.sloganEn)}</span></p>
-        <p class="footer-credit">${esc(t("footer.credit"))} <strong>Gökhan Can Özdemir</strong></p>
+        <p class="footer-credit">${esc(t("footer.credit"))} <a href="https://www.linkedin.com/in/g%C3%B6khan-can-%C3%B6zdemir-6b59b7246/" target="_blank" rel="noopener">Gökhan Can Özdemir</a></p>
       </div>
     </div>
   </footer>`;
 }
 
 function bodyInner(mode, active, main, pageSlug = active) {
-  return `<div class="cursor-dot" aria-hidden="true"></div>
-  <div class="cursor-ring" aria-hidden="true"></div>
-  ${header(mode, active, pageSlug)}
+  return `${header(mode, active, pageSlug)}
   <main>
 ${main}
   </main>
@@ -240,7 +258,7 @@ ${main}
 // anchorId: Ürünler sayfasında her kategorinin ilk kartı menüdeki "urunler#buhar" bağlantılarının hedefidir.
 function productCard(mode, p, anchorId = "") {
   const href = link(mode, productSlug(p));
-  return `<article class="news-card product-tile reveal"${anchorId ? ` id="${esc(anchorId)}"` : ""} data-product-slug="${esc(p.slug)}">
+  return `<article class="news-card product-tile"${anchorId ? ` id="${esc(anchorId)}"` : ""} data-product-slug="${esc(p.slug)}">
         <a class="news-card-media" href="${href}"><img src="${asset(mode, p.image)}" alt="${esc(p.name)}" loading="lazy" /></a>
         <div class="news-card-body">
           <span class="news-date">${p.series ? esc(p.series) : "&nbsp;"}</span>
@@ -255,7 +273,7 @@ function newsCard(mode, n, featured = false) {
   const img = n.image
     ? `<img src="${asset(mode, n.image)}" alt="${esc(n.title)}" loading="lazy" />`
     : `<div class="news-card-placeholder">${ICON.web}</div>`;
-  return `<article class="news-card reveal${featured ? " news-card-featured" : ""}" data-news-slug="${esc(n.slug)}">
+  return `<article class="news-card${featured ? " news-card-featured" : ""}" data-news-slug="${esc(n.slug)}">
         <a class="news-card-media" href="${link(mode, newsSlug(n))}">${img}</a>
         <div class="news-card-body">
           <time class="news-date" datetime="${esc(n.date)}">${esc(n.dateLabel || formatNewsDate(n.date))}</time>
@@ -271,7 +289,7 @@ function specTable(p) {
   const head = p.specs.columns.map((c) => `<th>${esc(c)}</th>`).join("");
   const rows = p.specs.rows
     .map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("\n            ");
-  return `<div class="spec-table-wrap reveal">
+  return `<div class="spec-table-wrap">
         <h3 class="block-title">${esc(t("product.specTable"))}</h3>
         <table class="spec-table">
           <thead><tr>${head}</tr></thead>
@@ -291,15 +309,11 @@ function homeMain(mode) {
   const featured = featuredSlugs
     .map((s) => products.find((p) => p.slug === s))
     .filter(Boolean);
-  const stats = about.stats
-    .map((s) => `<div class="stat"><strong data-count="${s.value}"${s.prefix ? ` data-prefix="${s.prefix}"` : ""} data-suffix="${s.suffix || ""}">0</strong><span>${esc(s.label)}</span></div>`)
-    .join("");
-  const sectorPills = sectors.map((s, i) => `<span class="sector-pill" data-live-site="sectors.${i}">${esc(s)}</span>`).join("\n          ");
-  const refItems = references.slice(0, 22)
-    .map((r) => `<span class="refs-marquee-item"><span class="marquee-brand-name">${esc(r)}</span></span>`).join("\n            ");
-  const certItems = certs.slice(0, 8)
-    .map((c) => `<div class="cert-card"><strong>${esc(c.code)}</strong><span>${esc(c.note)}</span></div>`).join("\n        ");
-  const countryChips = exportCountries.map((c) => `<span class="export-country-chip">${esc(c)}</span>`).join("\n        ");
+  const stats = statsHtml();
+  const sectorItems = sectors.map((s, i) => `<li data-live-site="sectors.${i}">${esc(s)}</li>`).join("\n          ");
+  const refItems = references.slice(0, 20).map((r) => `<li>${esc(r)}</li>`).join("\n          ");
+  const certItems = certs.slice(0, 8).map((c) => `<li><strong>${esc(c.code)}</strong><span>${esc(c.note)}</span></li>`).join("\n        ");
+  const countryItems = exportCountries.map((c) => `<li>${esc(c)}</li>`).join("\n        ");
   const faqItems = faq.map((f, i) => `<details class="faq-item"${i === 0 ? " open" : ""}>
           <summary data-live-site="faq.${i}.q">${esc(f.q)}</summary>
           <p data-live-site="faq.${i}.a">${mdInline(f.a)}</p>
@@ -315,8 +329,8 @@ function homeMain(mode) {
         <div class="hero-overlay"></div>
       </div>
       <div class="container hero-inner">
-        <div class="hero-text reveal">
-          <div class="hero-badge"><span class="hero-badge-dot"></span> ${t("hero.badge", { founded: company.founded, years: company.years })}</div>
+        <div class="hero-text">
+          <p class="hero-badge">${t("hero.badge", { founded: company.founded, years: company.years })}</p>
           <h1>${t("hero.title")}</h1>
           <p class="hero-desc">${esc(t("hero.desc"))}</p>
           <div class="hero-actions">
@@ -329,11 +343,10 @@ function homeMain(mode) {
 
     <section class="section about">
       <div class="container about-grid">
-        <div class="about-visual reveal-left">
+        <div class="about-visual">
           <div class="about-img-stack"><img src="${asset(mode, pageMedia?.homeAbout || "assets/media/home-factory.jpg")}" alt="${esc(t("alt.homeAbout", { brand: company.brand }))}" loading="lazy" /></div>
-          <div class="about-float-card"><strong>${esc(t("home.exportBadgeValue"))}</strong><span>${esc(t("home.exportBadgeLabel"))}</span></div>
         </div>
-        <div class="about-text reveal-right">
+        <div class="about-text">
           <span class="section-label">${esc(t("home.aboutLabel"))}</span>
           <h2 class="section-title">${t("home.aboutTitle")}</h2>
           <p data-live-site="about.intro.0">${mdInline(about.intro[0])}</p>
@@ -349,25 +362,25 @@ function homeMain(mode) {
     <section class="section" id="urunler">
       <div class="container">
         ${sectionHead(t("home.productGroups"), t("home.productGroupsTitle"), t("home.productGroupsDesc"))}
-        <div class="products-grid stagger-children reveal">
+        <div class="products-grid">
         ${featured.map((p) => productCard(mode, p)).join("\n        ")}
         </div>
-        <div class="center-cta reveal"><a href="${link(mode, "urunler")}" class="btn btn-primary btn-lg">${esc(t("home.allProducts"))} ${ICON.arrow}</a></div>
+        <div class="center-cta"><a href="${link(mode, "urunler")}" class="btn btn-primary btn-lg">${esc(t("home.allProducts"))} ${ICON.arrow}</a></div>
       </div>
     </section>
 
     <section class="section sectors">
-      <div class="container">${sectionHead(t("home.sectors"), t("home.sectorsTitle"), t("home.sectorsDesc"))}</div>
-      <div class="sectors-marquee reveal">
-        <div class="sectors-marquee-wrap"><div class="sectors-marquee-track">
-          ${sectorPills}
-        </div></div>
+      <div class="container">
+        ${sectionHead(t("home.sectors"), t("home.sectorsTitle"), t("home.sectorsDesc"))}
+        <ul class="index-list">
+          ${sectorItems}
+        </ul>
+        <div class="center-cta"><a href="${link(mode, "sektorler")}" class="btn btn-outline">${esc(t("home.allSectors"))} ${ICON.arrow}</a></div>
       </div>
-      <div class="container center-cta reveal"><a href="${link(mode, "sektorler")}" class="btn btn-outline">${esc(t("home.allSectors"))} ${ICON.arrow}</a></div>
     </section>
 
     <section class="cta-band">
-      <div class="container cta-inner reveal">
+      <div class="container cta-inner">
         <div><h2>${esc(t("home.engineering"))}</h2><p>${esc(t("home.engineeringDesc"))}</p></div>
         <a href="${link(mode, "iletisim")}" class="btn btn-ghost btn-lg">${esc(t("cta.quoteRequest"))} ${ICON.arrow}</a>
       </div>
@@ -376,37 +389,37 @@ function homeMain(mode) {
     <section class="section">
       <div class="container">
         ${sectionHead(t("home.references"), t("home.referencesTitle"), t("home.referencesDesc"))}
-        <div class="refs-marquee reveal"><div class="refs-marquee-wrap"><div class="refs-marquee-track">
-            ${refItems}
-        </div></div></div>
-        <div class="center-cta reveal"><a href="${link(mode, "referanslar")}" class="btn btn-outline">${esc(t("home.allReferences"))} ${ICON.arrow}</a></div>
+        <ul class="index-list">
+          ${refItems}
+        </ul>
+        <div class="center-cta"><a href="${link(mode, "referanslar")}" class="btn btn-outline">${esc(t("home.allReferences"))} ${ICON.arrow}</a></div>
       </div>
     </section>
 
     <section class="section news-home">
       <div class="container">
         ${sectionHead(t("home.news"), t("home.newsTitle"), t("home.newsDesc"))}
-        <div class="news-grid stagger-children reveal">
+        <div class="news-grid">
         ${news.slice(0, 4).map((n) => newsCard(mode, n)).join("\n        ")}
         </div>
-        <div class="center-cta reveal"><a href="${link(mode, "haberler")}" class="btn btn-outline">${esc(t("home.allNews"))} ${ICON.arrow}</a></div>
+        <div class="center-cta"><a href="${link(mode, "haberler")}" class="btn btn-outline">${esc(t("home.allNews"))} ${ICON.arrow}</a></div>
       </div>
     </section>
 
     <section class="section sectors">
       <div class="container">
         ${sectionHead(t("home.certs"), t("home.certsTitle"))}
-        <div class="certs-grid stagger-children reveal">
+        <ul class="index-list index-list--pairs">
         ${certItems}
-        </div>
-        <div class="center-cta reveal"><a href="${link(mode, "sertifikalar")}" class="btn btn-outline">${esc(t("home.allCerts"))} ${ICON.arrow}</a></div>
+        </ul>
+        <div class="center-cta"><a href="${link(mode, "sertifikalar")}" class="btn btn-outline">${esc(t("home.allCerts"))} ${ICON.arrow}</a></div>
       </div>
     </section>
 
     <section class="section export" id="ihracat">
       <div class="container">
         ${sectionHead(t("home.export"), t("home.exportTitle", { count: exportCountries.length }), t("home.exportDesc"))}
-        <div class="export-map-wrap reveal-scale">
+        <div class="export-map-wrap">
           <div id="export-map" class="export-map" role="img" aria-label="${esc(t("aria.exportMap", { brand: company.brand }))}">
             ${exportSvg}
           </div>
@@ -416,21 +429,21 @@ function homeMain(mode) {
             <span class="export-legend-item export-legend-route"><i></i> ${esc(t("home.exportRoute"))}</span>
           </div>
         </div>
-        <div class="export-countries stagger-children reveal">
-        ${countryChips}
-        </div>
+        <ul class="export-countries">
+        ${countryItems}
+        </ul>
       </div>
     </section>
 
     <section class="section">
       <div class="container faq-grid">
-        <div class="faq-intro reveal-left">
+        <div class="faq-intro">
           <span class="section-label">${esc(t("home.faqAbbr"))}</span>
           <h2 class="section-title">${t("home.faqTitle")}</h2>
           <p class="section-desc">${esc(t("home.faqDesc"))}</p>
           <a href="${link(mode, "iletisim")}" class="btn btn-blue">${esc(t("home.contactUs"))} ${ICON.arrow}</a>
         </div>
-        <div class="faq-list reveal-right">
+        <div class="faq-list">
         ${faqItems}
         </div>
       </div>
@@ -440,9 +453,7 @@ function homeMain(mode) {
 /* ---------- page: urunler ---------- */
 function urunlerMain(mode) {
   // Haberler sayfası gibi düz ızgara, kategori başlığı yok. Sıra: kategori → alt grup → ürün "sıra" alanı.
-  const inCategories = categories.flatMap((c) =>
-    groupProducts(products.filter((p) => p.category === c.key)).flatMap((g) => g.items));
-  const ordered = [...inCategories, ...products.filter((p) => !inCategories.includes(p))];
+  const ordered = productsInOrder();
   const anchored = new Set();
   const cards = ordered
     .map((p) => {
@@ -499,12 +510,12 @@ function productMain(mode, p) {
   const quick = seriesRow + quickRows;
   const features = p.features.map((f) => `<li>${ICON.check}<span>${mdInline(f)}</span></li>`).join("\n          ");
   const usage = p.usage
-    ? `<div class="usage-block reveal"><h3 class="block-title">${esc(t("product.usage"))}</h3><div class="usage-chips">${p.usage.map((u) => `<span>${esc(u)}</span>`).join("")}</div></div>`
+    ? `<div class="usage-block"><h3 class="block-title">${esc(t("product.usage"))}</h3><div class="usage-chips">${p.usage.map((u) => `<span>${esc(u)}</span>`).join("")}</div></div>`
     : "";
   const relatedHtml = related.length
     ? `<section class="section sectors"><div class="container">
         ${sectionHead(t("product.similar"), `${esc(categories.find((c) => c.key === p.category).label)}`)}
-        <div class="products-grid stagger-children reveal">${related.map((r) => productCard(mode, r)).join("")}</div>
+        <div class="products-grid">${related.map((r) => productCard(mode, r)).join("")}</div>
       </div></section>`
     : "";
   const intro = p.intro.map((para) => `<p>${mdInline(para)}</p>`).join("\n          ");
@@ -513,8 +524,8 @@ function productMain(mode, p) {
     <nav class="breadcrumb"><div class="container"><a href="${link(mode, "index")}">${esc(t("breadcrumb.home"))}</a> ${ICON.arrow} <a href="${link(mode, "urunler")}">${esc(t("breadcrumb.products"))}</a> ${ICON.arrow} <span>${esc(p.name)}</span></div></nav>
     <section class="section product-hero-sec">
       <div class="container product-hero">
-        <div class="product-hero-media reveal-left">${mediaGallery(mode, [p.image, ...(p.images || [])], p.name)}</div>
-        <div class="product-hero-info reveal-right">
+        <div class="product-hero-media">${mediaGallery(mode, [p.image, ...(p.images || [])], p.name)}</div>
+        <div class="product-hero-info">
           <h1 data-live="name">${esc(p.name)}</h1>
           <p class="product-tagline" data-live="tagline">${esc(p.tagline)}</p>
           <dl class="quick-specs" data-live="quickSpecs" data-series-label="${esc(t("spec.series"))}">${quick}</dl>
@@ -527,14 +538,14 @@ function productMain(mode, p) {
     </section>
     <section class="section product-detail">
       <div class="container product-detail-grid${features ? "" : " product-detail-grid--single"}">
-        <div class="product-desc reveal">
+        <div class="product-desc">
           <h2 class="section-title">${esc(t("product.description"))}</h2>
           <div data-live="intro">
           ${intro}
           </div>
           ${usage}
         </div>
-        ${features ? `<aside class="product-features reveal">
+        ${features ? `<aside class="product-features">
           <h3 class="block-title">${esc(t("product.features"))}</h3>
           <ul class="feature-list" data-live="features">
           ${features}
@@ -550,24 +561,23 @@ function productMain(mode, p) {
 
 /* ---------- page: kurumsal ---------- */
 function kurumsalMain(mode) {
-  const stats = about.stats
-    .map((s) => `<div class="stat"><strong data-count="${s.value}"${s.prefix ? ` data-prefix="${s.prefix}"` : ""} data-suffix="${s.suffix || ""}">0</strong><span>${esc(s.label)}</span></div>`).join("");
+  const stats = statsHtml();
   const values = [
     [t("value.engineering"), t("value.engineeringDesc")],
     [t("value.quality"), t("value.qualityDesc")],
     [t("value.traceability"), t("value.traceabilityDesc")],
     [t("value.sustainability"), t("value.sustainabilityDesc")],
-  ].map(([title, desc]) => `<div class="value-card reveal"><h3>${esc(title)}</h3><p>${esc(desc)}</p></div>`).join("\n        ");
+  ].map(([title, desc]) => `<div class="value-card"><h3>${esc(title)}</h3><p>${esc(desc)}</p></div>`).join("\n        ");
   const missionCards = [
     [t("corporate.vision"), corporate?.vision, "corporate.vision"],
     [t("corporate.mission"), corporate?.mission, "corporate.mission"],
     [t("corporate.companies"), corporate?.companies, "corporate.companies"],
   ].filter(([, text]) => text)
-    .map(([title, text, key]) => `<div class="mission-card reveal"><h3>${esc(title)}</h3><div data-live-site="${key}">${mdBlocks(text)}</div></div>`)
+    .map(([title, text, key]) => `<div class="mission-card"><h3>${esc(title)}</h3><div data-live-site="${key}">${mdBlocks(text)}</div></div>`)
     .join("\n        ");
   // Tarihçe (site.json → history): yıl, başlık, metin; istenirse küçük görsel (ör. 1993 logosu)
   const timeline = history
-    .map((h, i) => `<li class="timeline-item reveal">
+    .map((h, i) => `<li class="timeline-item">
             <span class="timeline-year">${esc(h.year)}</span>
             <div class="timeline-body">
               ${h.image ? `<img class="timeline-img" src="${asset(mode, h.image)}" alt="${esc(`${company.brand} ${h.year}`)}" loading="lazy" />` : ""}
@@ -583,7 +593,7 @@ function kurumsalMain(mode) {
         <ol class="timeline">
           ${timeline}
         </ol>
-        ${historyOutro ? `<p class="timeline-outro reveal" data-live-site="historyOutro">${mdInline(historyOutro)}</p>` : ""}
+        ${historyOutro ? `<p class="timeline-outro" data-live-site="historyOutro">${mdInline(historyOutro)}</p>` : ""}
       </div>
     </section>`
     : "";
@@ -591,11 +601,10 @@ function kurumsalMain(mode) {
   return `    ${pageHero(mode, t("page.corporate"), t("page.corporateTitle"), t("page.corporateDesc"), "corporate-wide.jpg", "heroCorporate")}
     <section class="section about">
       <div class="container about-grid">
-        <div class="about-visual reveal-left">
+        <div class="about-visual">
           <div class="about-img-stack"><img src="${asset(mode, pageMedia?.corporateAbout || "assets/media/factory-2026.jpg")}" alt="${esc(t("page.factoryAlt"))}" loading="lazy" /></div>
-          <div class="about-float-card"><strong>17.000</strong><span>${esc(t("page.productionAreaBadge"))}</span></div>
         </div>
-        <div class="about-text reveal-right">
+        <div class="about-text">
           <span class="section-label">${esc(t("home.aboutLabel"))}</span>
           <h2 class="section-title">${t("page.corporateProfile")}</h2>
           ${about.intro.map((para, i) => `<p data-live-site="about.intro.${i}">${mdInline(para)}</p>`).join("\n          ")}
@@ -607,7 +616,7 @@ function kurumsalMain(mode) {
     <section class="section sectors">
       <div class="container">
         ${sectionHead(t("page.values"), t("page.valuesTitle"))}
-        <div class="value-grid stagger-children reveal">
+        <div class="value-grid">
         ${values}
         </div>
       </div>
@@ -615,7 +624,7 @@ function kurumsalMain(mode) {
     <section class="section process">
       <div class="container">
         ${sectionHead(t("corporate.sectionLabel"), t("corporate.sectionTitle"))}
-        <div class="mission-grid stagger-children reveal">
+        <div class="mission-grid">
         ${missionCards}
         </div>
       </div>
@@ -650,30 +659,30 @@ function newsDetailMain(mode, n) {
           .join("\n          ");
   const galleryHtml = mediaGallery(mode, [n.image, ...(n.images || [])], n.title);
   const img = galleryHtml
-    ? `<figure class="news-detail-figure reveal">${galleryHtml}</figure>`
+    ? `<figure class="news-detail-figure">${galleryHtml}</figure>`
     : "";
   return `    <article class="news-detail" data-live-news="${esc(n.slug)}">
       <div class="container news-detail-inner">
-        <nav class="breadcrumb reveal" aria-label="Konum">
+        <nav class="breadcrumb" aria-label="Konum">
           <a href="${link(mode, "index")}">${esc(t("breadcrumb.home"))}</a><span>/</span>
           <a href="${link(mode, "haberler")}">${esc(t("breadcrumb.news"))}</a><span>/</span>
           <span>${esc(n.title.length > 50 ? `${n.title.slice(0, 50)}…` : n.title)}</span>
         </nav>
-        <header class="news-detail-head reveal">
+        <header class="news-detail-head">
           <time datetime="${esc(n.date)}">${esc(n.dateLabel || formatNewsDate(n.date))}</time>
           <h1 data-live="title">${esc(n.title)}</h1>
         </header>
         ${img}
-        <div class="news-detail-body reveal" data-live="body">
+        <div class="news-detail-body" data-live="body">
           ${bodyHtml}
         </div>
-        ${related.length ? `<section class="news-related reveal">
+        ${related.length ? `<section class="news-related">
           <h2 class="block-title">${esc(t("news.other"))}</h2>
           <div class="news-grid news-grid-compact">
           ${related.map((r) => newsCard(mode, r)).join("\n          ")}
           </div>
         </section>` : ""}
-        <div class="news-back reveal"><a href="${link(mode, "haberler")}" class="btn btn-outline">${esc(t("news.allBack"))}</a></div>
+        <div class="news-back"><a href="${link(mode, "haberler")}" class="btn btn-outline">${esc(t("news.allBack"))}</a></div>
       </div>
     </article>
     ${ctaBand(mode)}`;
@@ -688,20 +697,20 @@ function referanslarMain(mode) {
     ["site-logistics.jpg", t("ref.photo.logistics")],
     ["factory-welding.jpg", t("ref.photo.welding")],
     ["factory-assembly.jpg", t("ref.photo.assembly")],
-  ].map(([file, alt]) => `<figure class="ref-photo reveal"><img src="${asset(mode, `assets/media/${file}`)}" alt="${esc(alt)}" loading="lazy" /><figcaption>${esc(alt)}</figcaption></figure>`).join("\n        ");
-  const grid = references.map((r) => `<div class="ref-cell reveal">${esc(r)}</div>`).join("\n        ");
+  ].map(([file, alt]) => `<figure class="ref-photo"><img src="${asset(mode, `assets/media/${file}`)}" alt="${esc(alt)}" loading="lazy" /><figcaption>${esc(alt)}</figcaption></figure>`).join("\n        ");
+  const grid = references.map((r) => `<li>${esc(r)}</li>`).join("\n        ");
   const fileBtn = referencesFile
-    ? `<div class="center-cta reveal"><a href="${asset(mode, referencesFile)}" target="_blank" rel="noopener" class="btn btn-primary btn-lg">${esc(t("page.referencesFileBtn"))} ${ICON.arrow}</a></div>`
+    ? `<div class="center-cta"><a href="${asset(mode, referencesFile)}" target="_blank" rel="noopener" class="btn btn-primary btn-lg">${esc(t("page.referencesFileBtn"))} ${ICON.arrow}</a></div>`
     : "";
   return `    ${pageHero(mode, t("nav.references"), t("page.referencesTitle"), t("page.referencesDesc"), "corporate-hero.jpg", "heroReferences")}
     <section class="section">
       <div class="container">
-        <div class="ref-photo-grid stagger-children reveal">
+        <div class="ref-photo-grid">
         ${refGallery}
         </div>
-        <div class="ref-grid" style="margin-top:3rem">
+        <ul class="index-list" style="margin-top:3rem">
         ${grid}
-        </div>
+        </ul>
         ${fileBtn}
       </div>
     </section>
@@ -712,18 +721,18 @@ function referanslarMain(mode) {
 function sertifikalarMain(mode) {
   // Standart grupları (site.json → certGroups); yoksa eski düz sertifika listesi
   const grid = certGroups.length
-    ? certGroups.map((g, gi) => `<div class="cert-group reveal">
+    ? certGroups.map((g, gi) => `<div class="cert-group">
           <h2 class="cert-group-title" data-live-site="certGroups.${gi}.title">${esc(g.title)}</h2>
           <ul class="cert-list">
             ${g.items.map((c, ci) => `<li><strong>${esc(c.code)}</strong><span data-live-site="certGroups.${gi}.items.${ci}.note">${esc(c.note)}</span></li>`).join("\n            ")}
           </ul>
         </div>`).join("\n        ")
-    : `<div class="certs-grid lg stagger-children reveal">${certs.map((c) => `<div class="cert-card lg reveal"><strong>${esc(c.code)}</strong><span>${esc(c.note)}</span></div>`).join("\n        ")}</div>`;
+    : `<ul class="index-list index-list--pairs">${certs.map((c) => `<li><strong>${esc(c.code)}</strong><span>${esc(c.note)}</span></li>`).join("\n        ")}</ul>`;
   return `    ${pageHero(mode, t("nav.certs"), t("page.certsTitle"), t("page.certsDesc"), "factory-hall.jpg", "heroCerts")}
     <section class="section">
       <div class="container">
-        <figure class="certs-banner reveal"><img src="${asset(mode, "assets/media/certs-banner.jpg")}" alt="${esc(t("alt.certsBanner", { brand: company.brand }))}" loading="lazy" /></figure>
-        <p class="lead reveal">${esc(t("page.certsLead"))}</p>
+        <figure class="certs-banner"><img src="${asset(mode, "assets/media/certs-banner.jpg")}" alt="${esc(t("alt.certsBanner", { brand: company.brand }))}" loading="lazy" /></figure>
+        <p class="lead">${esc(t("page.certsLead"))}</p>
         <div class="cert-groups">
         ${grid}
         </div>
@@ -735,7 +744,7 @@ function sertifikalarMain(mode) {
 /* ---------- page: sektorler ---------- */
 function sektorlerMain(mode) {
   const groups = sectorGroups
-    .map((g, gi) => `<div class="sector-group reveal">
+    .map((g, gi) => `<div class="sector-group">
           <span class="sector-group-no">${String(gi + 1).padStart(2, "0")}</span>
           <h2 data-live-site="sectorGroups.${gi}.title">${esc(g.title)}</h2>
           <ul>
@@ -746,7 +755,7 @@ function sektorlerMain(mode) {
   return `    ${pageHero(mode, t("page.sectors"), t("page.sectorsTitle"), t("page.sectorsDesc"), "factory-aerial.jpg", "heroSectors")}
     <section class="section">
       <div class="container">
-        <div class="sector-groups stagger-children">
+        <div class="sector-groups">
         ${groups}
         </div>
       </div>
@@ -761,7 +770,7 @@ function iletisimMain(mode) {
   return `    ${pageHero(mode, t("nav.contact"), t("page.contactTitle"), t("page.contactDesc"), "contact-flags.jpg", "heroContact")}
     <section class="section contact">
       <div class="container contact-grid">
-        <div class="contact-info reveal-left">
+        <div class="contact-info">
           <h3 class="contact-info-title">${esc(t("contact.info"))}</h3>
           <ul class="contact-list">
             <li><div class="contact-icon">${ICON.pin}</div><div><strong>${esc(t("contact.factory"))}</strong><span>${esc(company.address)}</span></div></li>
@@ -777,7 +786,7 @@ function iletisimMain(mode) {
             <a href="${s.youtube}" target="_blank" rel="noopener" aria-label="YouTube">${ICON.youtube}</a>
           </div>
         </div>
-        <form class="contact-form reveal-right" name="teklif" method="POST" data-form-email="${esc(company.email)}" action="${link(mode, "iletisim")}">
+        <form class="contact-form" name="teklif" method="POST" data-form-email="${esc(company.email)}" action="${link(mode, "iletisim")}">
           <input type="hidden" name="locale" value="${localeCode}" />
           <p class="contact-form-honeypot" hidden aria-hidden="true">
             <label>Bot: <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
@@ -800,7 +809,7 @@ function iletisimMain(mode) {
           <button type="submit" class="btn btn-primary btn-lg btn-full">${esc(t("cta.sendQuote"))} ${ICON.arrow}</button>
         </form>
       </div>
-      <div class="container map-wrap reveal">
+      <div class="container map-wrap">
         <iframe title="${esc(t("contact.mapTitle"))}" src="https://www.google.com/maps?q=${encodeURIComponent("ÖZMAKSAN 4. Organize Sanayi Bölgesi Başpınar Gaziantep")}&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
       </div>
     </section>`;
@@ -823,7 +832,7 @@ function pageHero(mode, label, titleHtml, desc, bgFile, mediaKey) {
 }
 function ctaBand(mode) {
   return `<section class="cta-band">
-      <div class="container cta-inner reveal">
+      <div class="container cta-inner">
         <div><h2>${esc(t("cta.title"))}</h2><p>${esc(t("cta.desc"))}</p></div>
         <a href="${link(mode, "iletisim")}" class="btn btn-ghost btn-lg">${esc(t("cta.quoteRequest"))} ${ICON.arrow}</a>
       </div>

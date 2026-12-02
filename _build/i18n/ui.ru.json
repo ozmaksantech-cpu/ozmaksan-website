@@ -61,7 +61,7 @@
   "home.aboutTitle": "ÖZMAKSAN — лидер <em>тепловых и паровых</em> технологий",
   "home.productGroupsTitle": "Сосуды под давлением и <em>энергетическое</em> оборудование",
   "home.newsTitle": "<em>Актуальные</em> новости ÖZMAKSAN",
-  "home.export": "Экспорт в 50+ стран",
+  "home.export": "Экспорт",
   "home.exportBadgeLabel": "стран экспорта",
   "home.exportHub": "Газиантеп — центр",
   "home.exportRoute": "Экспортный маршрут",
@@ -103,5 +103,7 @@
   "aria.hero": "Главный экран",
   "aria.exportMap": "Карта экспорта {brand}",
   "alt.certsBanner": "Логотипы сертификатов и допусков {brand}",
-  "alt.homeAbout": "Производственный комплекс {brand} и панели управления в Газиантепе"
+  "alt.homeAbout": "Производственный комплекс {brand} и панели управления в Газиантепе",
+  "nav.home": "Главная",
+  "cta.quote": "Запросить цену"
 }
