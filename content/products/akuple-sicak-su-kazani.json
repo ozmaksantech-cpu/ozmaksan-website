@@ -38,7 +38,9 @@
   "capacity": "500.000 – 3.000.000 kcal/h",
   "type": "Akuple Katı Yakıtlı Sıcak Su Kazanı · Üç Geçişli, Alev-Duman Borulu",
   "image": "assets/products/akuple-sicak-su-kazani.jpg",
+  "seoTitle": "Akuple Sıcak Su Kazanı | Özmaksan",
   "features": "**Üç Geçişli Tasarım:** Alev-duman borulu konstrüksiyon sayesinde etkin ısı transferi ve yüksek termal performans.\n**Yüksek Isıl Verim:** Optimize edilmiş yanma odası ve duman gazı geçişleri sayesinde %85 kazan verimi.\n**Otomatik Stokerli Yakıt Besleme:** Helezon sistemi sayesinde kömürün yanma odasına kontrollü ve sürekli olarak iletilmesi.\n**Verimli Yanma Kontrolü:** Yakma havası fanları ve kontrollü yakıt besleme sistemi sayesinde dengeli yanma koşulları.\n**Dayanıklı Kazan Konstrüksiyonu:** Basınçlı ekipmanlara uygun kazan çeliği ve özel kazan borularıyla sağlam ve uzun ömürlü yapı.\n**Homojen Isı Dağılımı:** Dengeli ısı transferi sayesinde termal gerilmelerin azaltılması.\n**Etkin Isı Yalıtımı:** Refrakter ön kapak ve cam yünü gövde izolasyonu sayesinde düşük ısı kayıpları.\n**Kolay Bakım:** Özel askılı ön kapak ve arka temizleme kapakları sayesinde bakım ve temizlik işlemlerinde kolaylık.\n**Yüksek Kapasiteli Isıtma:** Endüstriyel tesisler ve merkezi ısıtma sistemleri için yüksek ısı enerjisi kapasitesi.",
   "category": "sicaksu",
-  "subcategory": "kati"
+  "subcategory": "kati",
+  "seoDescription": "Özmaksan AKUPLE katı yakıtlı sıcak su kazanı, 500.000–3.000.000 kcal/h kapasite ve 10 bar'a kadar işletme basıncı ile endüstriyel ısıtma çözümü sunar."
 }
