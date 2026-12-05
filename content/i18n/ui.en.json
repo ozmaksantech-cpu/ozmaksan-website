@@ -20,7 +20,7 @@
   "footer.credit": "Site design and publication:",
   "product.view": "Review",
   "product.catalog": "Catalog (PDF)",
-  "product.catalogDownload": "Download Catalog (PDF)",
+  "product.catalogDownload": "Technical Document",
   "product.description": "ProduCt DeSCription",
   "product.features": "Key Features",
   "product.similar": "Related Products",
@@ -196,5 +196,7 @@
   "aria.hero": "Main Introduction",
   "aria.exportMap": "{brand} export map",
   "alt.certsBanner": "{brand} certification and approval logos",
-  "alt.homeAbout": "{brand} Gaziantep production facility and control panels"
+  "alt.homeAbout": "{brand} Gaziantep production facility and control panels",
+  "aria.prev": "Previous",
+  "aria.next": "Next"
 }

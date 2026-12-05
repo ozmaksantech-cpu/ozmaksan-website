@@ -20,7 +20,7 @@
   "footer.credit": "تصميم الموقع ونشره:",
   "product.view": "افحص",
   "product.catalog": "كتالوج (PDF)",
-  "product.catalogDownload": "تنزيل الكتالوج (PDF)",
+  "product.catalogDownload": "وثيقة فنية",
   "product.description": "وصف المنتج",
   "product.features": "الميزات البارزة",
   "product.similar": "منتجات مماثلة",
@@ -196,5 +196,7 @@
   "aria.hero": "مقدمة عامة",
   "aria.exportMap": "{brand} ihracat haritası",
   "alt.certsBanner": "شعارات شهادات واعتمادات {brand}",
-  "alt.homeAbout": "منشأة إنتاج {brand} في غازي عنتاب ولوحات التحكم"
+  "alt.homeAbout": "منشأة إنتاج {brand} في غازي عنتاب ولوحات التحكم",
+  "aria.prev": "السابق",
+  "aria.next": "التالي"
 }

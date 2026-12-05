@@ -20,7 +20,7 @@
   "footer.credit": "Дизайн и публикация сайта:",
   "product.view": "Узнать больше",
   "product.catalog": "Каталог (PDF)",
-  "product.catalogDownload": "Скачать каталог (PDF)",
+  "product.catalogDownload": "Техническая документация",
   "product.description": "Описание товара",
   "product.features": "Основные моменты",
   "product.similar": "Похожая продукция",
@@ -196,5 +196,7 @@
   "aria.hero": "Общее описание",
   "aria.exportMap": "Карта экспорта {brand}",
   "alt.certsBanner": "Логотипы сертификатов и разрешений {brand}",
-  "alt.homeAbout": "{brand} Производственный комплекс в Газиантепе и панели управления"
+  "alt.homeAbout": "{brand} Производственный комплекс в Газиантепе и панели управления",
+  "aria.prev": "Предыдущий",
+  "aria.next": "Далее"
 }

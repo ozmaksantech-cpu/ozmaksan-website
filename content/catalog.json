@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-05T14:14:13.294Z",
+  "updatedAt": "2026-12-05T14:43:19.467Z",
   "products": [
     {
       "slug": "bioatik-kazanlari",
@@ -77,7 +77,7 @@
       "series": "STEAMAX – OSBK",
       "fuel": "Sıvı ve gaz yakıt",
       "capacity": "600 – 30.000 kg/h",
-      "pdf": ""
+      "pdf": "assets/catalogs/steamax.pdf"
     },
     {
       "slug": "tempoil",
@@ -181,7 +181,7 @@
       "series": "AUTOmass – OOPK",
       "fuel": "Katı yakıt",
       "capacity": "100.000 – 800.000 kcal/h",
-      "pdf": ""
+      "pdf": "assets/catalogs/automass.pdf"
     },
     {
       "slug": "ekonomizer",
