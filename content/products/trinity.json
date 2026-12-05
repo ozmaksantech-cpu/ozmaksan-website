@@ -32,54 +32,5 @@
   "pressure": "—",
   "efficiency": "—",
   "image": "assets/products/trinity.jpg",
-  "pdf": "assets/catalogs/trinity.pdf",
-  "specs": {
-    "columns": [
-      "Model",
-      "Kapasite (kcal/h)",
-      "kW"
-    ],
-    "rows": [
-      [
-        "OUPK-90",
-        "90.000",
-        "105"
-      ],
-      [
-        "OUPK-150",
-        "150.000",
-        "174"
-      ],
-      [
-        "OUPK-200",
-        "200.000",
-        "233"
-      ],
-      [
-        "OUPK-300",
-        "300.000",
-        "349"
-      ],
-      [
-        "OUPK-500",
-        "500.000",
-        "581"
-      ],
-      [
-        "OUPK-700",
-        "700.000",
-        "814"
-      ],
-      [
-        "OUPK-900",
-        "900.000",
-        "1.047"
-      ],
-      [
-        "OUPK-1200",
-        "1.200.000",
-        "1.395"
-      ]
-    ]
-  }
+  "pdf": "assets/catalogs/trinity.pdf"
 }

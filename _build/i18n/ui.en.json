@@ -20,7 +20,7 @@
   "footer.credit": "Website design and publishing:",
   "product.view": "View",
   "product.catalog": "Catalog (PDF)",
-  "product.catalogDownload": "Download Catalog (PDF)",
+  "product.catalogDownload": "Technical Document",
   "product.description": "Product Description",
   "product.features": "Key Features",
   "product.similar": "Related Products",
@@ -196,5 +196,7 @@
   "aria.hero": "Introduction",
   "aria.exportMap": "{brand} export map",
   "alt.certsBanner": "{brand} certification and approval logos",
-  "alt.homeAbout": "{brand} production facility and control panels in Gaziantep"
+  "alt.homeAbout": "{brand} production facility and control panels in Gaziantep",
+  "aria.prev": "Previous",
+  "aria.next": "Next"
 }

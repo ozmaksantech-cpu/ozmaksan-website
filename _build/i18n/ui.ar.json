@@ -89,5 +89,8 @@
   "aria.hero": "المقدمة",
   "aria.exportMap": "خريطة صادرات {brand}",
   "alt.certsBanner": "شعارات شهادات واعتمادات {brand}",
-  "alt.homeAbout": "منشأة إنتاج {brand} ولوحات التحكم في غازي عنتاب"
+  "alt.homeAbout": "منشأة إنتاج {brand} ولوحات التحكم في غازي عنتاب",
+  "product.catalogDownload": "الوثائق الفنية",
+  "aria.prev": "السابق",
+  "aria.next": "التالي"
 }

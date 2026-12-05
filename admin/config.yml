@@ -103,10 +103,11 @@ collections:
       - { label: "Yedek: Tip", name: type, widget: string, required: false, hint: "Hızlı özellikler boşsa kullanılır" }
       - { label: "Yedek: Basınç", name: pressure, widget: string, required: false }
       - { label: "Yedek: Verim", name: efficiency, widget: string, required: false }
-      - label: Katalog PDF
+      - label: Teknik Doküman (PDF)
         name: pdf
         widget: file
         required: false
+        hint: "Yüklenince ürün sayfasında Teklif Al'ın yanında Teknik Doküman butonu çıkar"
         media_folder: ../../assets/catalogs
         public_folder: /assets/catalogs
         choose_url: false

@@ -31,53 +31,5 @@
   "pressure": "20 bar’a kadar",
   "efficiency": "%90–92",
   "image": "assets/products/steamax-boiler.jpg",
-  "pdf": "",
-  "specs": {
-    "columns": [
-      "Model",
-      "Kapasite (kg/h)"
-    ],
-    "rows": [
-      [
-        "OSBK-15",
-        "600"
-      ],
-      [
-        "OSBK-30",
-        "1.200"
-      ],
-      [
-        "OSBK-50",
-        "2.000"
-      ],
-      [
-        "OSBK-75",
-        "3.000"
-      ],
-      [
-        "OSBK-100",
-        "4.000"
-      ],
-      [
-        "OSBK-150",
-        "6.000"
-      ],
-      [
-        "OSBK-200",
-        "8.000"
-      ],
-      [
-        "OSBK-300",
-        "12.000"
-      ],
-      [
-        "OSBK-450",
-        "18.000"
-      ],
-      [
-        "OSBK-600",
-        "24.000"
-      ]
-    ]
-  }
+  "pdf": "assets/catalogs/steamax.pdf"
 }

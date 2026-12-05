@@ -40,45 +40,5 @@
   "images": [
     "assets/products/scotchsuper-2.jpg"
   ],
-  "pdf": "assets/catalogs/scotchsuper.pdf",
-  "specs": {
-    "columns": [
-      "Model",
-      "Kapasite (kcal/h)"
-    ],
-    "rows": [
-      [
-        "OKSK-100",
-        "100.000"
-      ],
-      [
-        "OKSK-500",
-        "500.000"
-      ],
-      [
-        "OKSK-1000",
-        "1.000.000"
-      ],
-      [
-        "OKSK-2000",
-        "2.000.000"
-      ],
-      [
-        "OKSK-3000",
-        "3.000.000"
-      ],
-      [
-        "OKSK-5000",
-        "5.000.000"
-      ],
-      [
-        "OKSK-7500",
-        "7.500.000"
-      ],
-      [
-        "OKSK-10.000",
-        "10.000.000"
-      ]
-    ]
-  }
+  "pdf": "assets/catalogs/scotchsuper.pdf"
 }

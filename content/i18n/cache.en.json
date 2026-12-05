@@ -828,7 +828,7 @@
   "73878f34f61e3fa9": "• Carbon Steel Economizers",
   "0c3fc7c7cd065aa7": "• Stainless Steel Economizers",
   "fac7338f03b4783f": "**Based on the Operating Principle**",
-  "a49d1e15107c1720": "* *Non-condensing Economizers: * * Designed to recover the audible heat of flue gases. The operating conditions are determined in such a way that no condensation occurs in the flue gas.",
+  "a49d1e15107c1720": "**Non-Condensing Economizers:** Designed to recover the sensible heat of flue gases. Operating conditions are set so that no condensation occurs in the flue gas.",
   "c15919d194448201": "**Condensing Economizers:** Water vapor condenses when flue gases are cooled below their dew point. This allows for the recovery of latent heat energy released during condensation, in addition to sensible heat. They provide high energy recovery, particularly in low-temperature water applications.",
   "65c4a10bee86f003": "**By Intended Use**",
   "f66b156513e5e628": "• Preheating of Boiler Feedwater",
@@ -1188,7 +1188,7 @@
   "7f610972ce909d58": "Thermal oil boilers are engineered together with auxiliary equipment as a complete heat transfer system for safe and efficient operation.",
   "bddd6c2b33cfbde8": "The main components of the system are as follows:",
   "be6d604a90cdd585": "**Thermal Oil Boiler:** Heats the heat transfer oil to the required temperature.",
-  "dcbb7dfcafb78256": "* *Burner: * * Generates the necessary heat energy by ensuring that the selected fuel is burned in a controlled manner.",
+  "dcbb7dfcafb78256": "**Burner:** Generates the required heat energy by burning the selected fuel in a controlled manner.",
   "75fea4d44f1e83c1": "**Circulation Pumps:** Keep the thermal oil circulating continuously between the boiler and the process equipment.",
   "aa20733677c03ac5": "**Expansion Tank:** Compensates for the volumetric expansion of the thermal oil due to temperature changes.",
   "5ecc316d55b81db4": "**Degasser:** Helps remove gases from the system.",
@@ -1862,5 +1862,13 @@
   "3764df2c05abad7e": "Carbon steel and stainless steel material options",
   "0cdd69491011608f": "Suitability for water and air preheating applications",
   "dcaf2d142550c822": "Custom design and manufacturing for the project",
-  "4156de2cb4068887": "COMBINED SOLID-FUEL HOT WATER BOILERS2"
+  "4156de2cb4068887": "COMBINED SOLID-FUEL HOT WATER BOILERS2",
+  "1dacd98f46c67970": "Commercial and Institutional Facilities",
+  "47c8d8360755dd57": "Heating and hot water systems for hotels, shopping malls and business centers",
+  "faacd81de658aa0e": "Heating and sterilization systems for hospitals",
+  "2c8dbb88dee1ae8a": "Heating systems for public institutions and educational facilities",
+  "5847b145d31189eb": "Heating of sports complexes and swimming pools",
+  "6e15cb5cb2e87c35": "Central and district heating systems",
+  "2fd39bb516fd4f03": "Hot water production and storage systems",
+  "3987e96bb86adb93": "**Connection Nozzles:** Pressure control manifold nozzle, main steam outlet nozzle, vent nozzle, safety valve nozzle, bottom blowdown nozzle and water level control manifold nozzle."
 }

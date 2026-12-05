@@ -36,54 +36,5 @@
   "pressure": "—",
   "efficiency": "%90 – 92",
   "image": "assets/products/econox.jpg",
-  "pdf": "assets/catalogs/econox.pdf",
-  "specs": {
-    "columns": [
-      "Model",
-      "Kapasite (kcal/h)",
-      "kW"
-    ],
-    "rows": [
-      [
-        "OPK-80",
-        "80.000",
-        "93"
-      ],
-      [
-        "OPK-150",
-        "150.000",
-        "174"
-      ],
-      [
-        "OPK-300",
-        "300.000",
-        "349"
-      ],
-      [
-        "OPK-500",
-        "500.000",
-        "581"
-      ],
-      [
-        "OPK-700",
-        "700.000",
-        "814"
-      ],
-      [
-        "OPK-1000",
-        "1.000.000",
-        "1.163"
-      ],
-      [
-        "OPK-1500",
-        "1.500.000",
-        "1.744"
-      ],
-      [
-        "OPK-2000",
-        "2.000.000",
-        "2.325"
-      ]
-    ]
-  }
+  "pdf": "assets/catalogs/econox.pdf"
 }

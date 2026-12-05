@@ -60,6 +60,26 @@
     return RAW + s;
   }
 
+  /* Ürün açıklaması yapısı — _build/markdown.mjs descBlocks ile birebir aynı kurallar:
+     tek başına **Başlık** → h3; "• madde" → liste; art arda "**Etiket:** metin" → etiketli liste;
+     başlık altında yalnızca kısa notlar → sıkı paragraf grubu. */
+  var BULLET_RE = /^\s*(?:[•·▪◦●‣]\s*|[-–]\s+)/;
+  var HEADING_RE = /^\*\*([^*]+?)\*\*\s*:?\s*$/;
+  var LABEL_RE = /^\*\*[^*]+?(?::\s*\*\*|\*\*\s*:)\s*\S/;
+  var NOTE_MAX = 180;
+  var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5"/></svg>';
+
+  function stripBullet(s) {
+    return String(s == null ? "" : s).replace(BULLET_RE, "");
+  }
+
+  function descKind(text) {
+    if (HEADING_RE.test(text)) return "h";
+    if (BULLET_RE.test(text)) return "li";
+    if (LABEL_RE.test(text)) return "dl";
+    return "p";
+  }
+
   function introHtml(intro) {
     var parts = [];
     if (typeof intro === "string") {
@@ -68,11 +88,48 @@
       parts = intro
         .map(function (x) {
           if (x && typeof x === "object") return String(x.paragraph || x.p || x.text || "");
-          return String(x || "");
+          return String(x || "").trim();
         })
         .filter(Boolean);
     }
-    return parts.map(function (p) { return "<p>" + mdInline(p) + "</p>"; }).join("");
+    var items = parts.map(function (text) { return { text: text, kind: descKind(text) }; });
+    var out = [];
+    var i = 0;
+    while (i < items.length) {
+      var it = items[i];
+      var j;
+      if (it.kind === "h") {
+        var group = items[i + 1] && items[i + 1].kind === "h";
+        var title = it.text.match(HEADING_RE)[1].replace(/\s*:\s*$/, "");
+        out.push('<h3 class="desc-h' + (group ? " desc-h--group" : "") + '">' + mdInline(title) + "</h3>");
+        i++;
+        j = i;
+        while (j < items.length && items[j].kind === "p") j++;
+        var run = items.slice(i, j);
+        var allShort = run.every(function (x) { return x.text.length <= NOTE_MAX; });
+        if ((j === items.length || items[j].kind === "h") && run.length >= 2 && allShort) {
+          out.push('<div class="desc-notes">' + run.map(function (x) { return "<p>" + mdInline(x.text) + "</p>"; }).join("") + "</div>");
+          i = j;
+        }
+        continue;
+      }
+      if (it.kind === "li" || it.kind === "dl") {
+        j = i;
+        while (j < items.length && items[j].kind === it.kind) j++;
+        if (it.kind === "li" || j - i >= 2) {
+          var isLi = it.kind === "li";
+          var lis = items.slice(i, j).map(function (x) {
+            return "<li>" + mdInline(isLi ? stripBullet(x.text) : x.text) + "</li>";
+          });
+          out.push('<ul class="desc-list' + (isLi ? "" : " desc-list--labels") + '">' + lis.join("") + "</ul>");
+          i = j;
+          continue;
+        }
+      }
+      out.push("<p>" + mdInline(it.text) + "</p>");
+      i++;
+    }
+    return out.join("");
   }
 
   function featuresHtml(features) {
@@ -87,7 +144,8 @@
         })
         .filter(Boolean);
     }
-    return lines.map(function (f) { return "<li><span>" + mdInline(f) + "</span></li>"; }).join("");
+    // Build ile aynı: her maddede tik ikonu, metindeki "•" işareti atılır
+    return lines.map(function (f) { return "<li>" + CHECK_SVG + "<span>" + mdInline(stripBullet(f)) + "</span></li>"; }).join("");
   }
 
   function bodyHtml(body) {

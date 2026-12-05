@@ -245,7 +245,8 @@
     "econox"
   ],
   "pageMedia": {
-    "heroCorporate": "/assets/media/marketing-visual.png"
+    "heroCorporate": "/assets/media/marketing-visual.png",
+    "homeAbout": "/assets/media/corporate-wide.jpg"
   },
   "faq": [
     {
@@ -389,6 +390,17 @@
         "Şişe ve ambalaj yıkama tesisleri",
         "Endüstriyel temizlik ve dezenfeksiyon uygulamaları",
         "Buhar ve sıcak su gerektiren yardımcı üretim prosesleri"
+      ]
+    },
+    {
+      "title": "Ticari ve Kurumsal Tesisler",
+      "items": [
+        "Otel, AVM ve iş merkezlerinin ısıtma ve sıcak su sistemleri",
+        "Hastanelerin ısıtma ve sterilizasyon sistemleri",
+        "Kamu kurumları ve eğitim tesislerinin ısıtma sistemleri",
+        "Spor kompleksleri ve yüzme havuzlarının ısıtılması",
+        "Merkezi ve bölgesel ısıtma sistemleri",
+        "Sıcak su üretim ve depolama sistemleri"
       ]
     }
   ],

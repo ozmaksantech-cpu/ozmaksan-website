@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadLocalizedData } from "./i18n-loader.mjs";
 import { LOCALES, getLocale } from "./locales.mjs";
-import { escHtml, mdInline, mdBlocks } from "./markdown.mjs";
+import { escHtml, mdInline, mdBlocks, descBlocks, stripBullet } from "./markdown.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -90,6 +90,7 @@ const ICON = {
   pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>',
   arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5"/></svg>',
+  doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>',
   fax: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 9V2h12v7M6 18h12v4H6zM6 14h12M4 9h16a2 2 0 012 2v5a2 2 0 01-2 2h-1"/></svg>',
   building: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 21h18M5 21V5a2 2 0 012-2h7a2 2 0 012 2v16M16 9h2a2 2 0 012 2v10M8 7h2M8 11h2M8 15h2M12 7h1M12 11h1M12 15h1"/></svg>',
   web: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 010 20M12 2a15 15 0 000 20"/></svg>',
@@ -130,6 +131,29 @@ function groupProducts(items) {
   return groups;
 }
 const CARET = '<svg class="caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+
+/* ---------- referans kartları ----------
+   Logo dosyası varsa (assets/media/refs/<ad-slug>.svg|png|webp|jpg) logo, yoksa firma adı yazı olarak gösterilir.
+   Örn. "Abdi İbrahim" → assets/media/refs/abdi-ibrahim.png */
+const REF_LOGO_DIR = path.join(ROOT, "assets", "media", "refs");
+const refLogoFiles = fs.existsSync(REF_LOGO_DIR) ? fs.readdirSync(REF_LOGO_DIR) : [];
+function refSlug(name) {
+  const map = { ç: "c", ğ: "g", ı: "i", i̇: "i", ö: "o", ş: "s", ü: "u", â: "a", î: "i", û: "u" };
+  return String(name)
+    .toLocaleLowerCase("tr")
+    .replace(/[çğıöşüâîû]|i̇/g, (ch) => map[ch] || ch)
+    .normalize("NFD").replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+function refCard(mode, name) {
+  const slug = refSlug(name);
+  const file = ["svg", "png", "webp", "jpg"].map((ext) => `${slug}.${ext}`).find((f) => refLogoFiles.includes(f));
+  const inner = file
+    ? `<img src="${asset(mode, `assets/media/refs/${file}`)}" alt="${esc(name)}" loading="lazy" />`
+    : `<span class="ref-name">${esc(name)}</span>`;
+  return `<li class="ref-card${file ? " ref-card--logo" : ""}">${inner}</li>`;
+}
 
 // Ürünler sayfası ve menü aynı sırayı kullanır: kategori → alt grup → ürün "sıra" alanı
 function productsInOrder() {
@@ -310,8 +334,15 @@ function homeMain(mode) {
     .map((s) => products.find((p) => p.slug === s))
     .filter(Boolean);
   const stats = statsHtml();
-  const sectorItems = sectors.map((s, i) => `<li data-live-site="sectors.${i}">${esc(s)}</li>`).join("\n          ");
-  const refItems = references.slice(0, 20).map((r) => `<li>${esc(r)}</li>`).join("\n          ");
+  // Ana sayfa Hakkımızda: kuruluş paragrafı (intro[0]) Kurumsal sayfada kalır; burada üretim/süreç/pazar paragrafları
+  const aboutIdx = about.intro.length > 5 ? [3, 4, 5] : about.intro.length > 3 ? [3] : [0, 1];
+  const aboutParas = aboutIdx
+    .filter((i) => about.intro[i])
+    .map((i) => `<p data-live-site="about.intro.${i}">${mdInline(about.intro[i])}</p>`)
+    .join("\n          ");
+  // Sektör şeridi: kesintisiz kayma için liste iki kez basılır, ikinci kopya ekran okuyuculardan gizlenir
+  const sectorPills = sectors.map((s, i) => `<li class="sector-pill" data-live-site="sectors.${i}">${esc(s)}</li>`).join("");
+  const refCards = references.map((r) => refCard(mode, r)).join("\n          ");
   const certItems = certs.slice(0, 8).map((c) => `<li><strong>${esc(c.code)}</strong><span>${esc(c.note)}</span></li>`).join("\n        ");
   const countryItems = exportCountries.map((c) => `<li>${esc(c)}</li>`).join("\n        ");
   const faqItems = faq.map((f, i) => `<details class="faq-item"${i === 0 ? " open" : ""}>
@@ -341,7 +372,7 @@ function homeMain(mode) {
       </div>
     </section>
 
-    <section class="section about">
+    <section class="section about about-home">
       <div class="container about-grid">
         <div class="about-visual">
           <div class="about-img-stack"><img src="${asset(mode, pageMedia?.homeAbout || "assets/media/home-factory.jpg")}" alt="${esc(t("alt.homeAbout", { brand: company.brand }))}" loading="lazy" /></div>
@@ -349,10 +380,7 @@ function homeMain(mode) {
         <div class="about-text">
           <span class="section-label">${esc(t("home.aboutLabel"))}</span>
           <h2 class="section-title">${t("home.aboutTitle")}</h2>
-          <p data-live-site="about.intro.0">${mdInline(about.intro[0])}</p>
-          ${about.intro[3]
-            ? `<p data-live-site="about.intro.3">${mdInline(about.intro[3])}</p>`
-            : `<p data-live-site="about.intro.1">${mdInline(about.intro[1] || "")}</p>`}
+          ${aboutParas}
           <div class="about-stats">${stats}</div>
           <a href="${link(mode, "kurumsal")}" class="btn btn-blue">${esc(t("nav.corporate"))} ${ICON.arrow}</a>
         </div>
@@ -369,14 +397,17 @@ function homeMain(mode) {
       </div>
     </section>
 
-    <section class="section sectors">
-      <div class="container">
-        ${sectionHead(t("home.sectors"), t("home.sectorsTitle"), t("home.sectorsDesc"))}
-        <ul class="index-list">
-          ${sectorItems}
-        </ul>
-        <div class="center-cta"><a href="${link(mode, "sektorler")}" class="btn btn-outline">${esc(t("home.allSectors"))} ${ICON.arrow}</a></div>
+    <section class="section sectors sectors-home">
+      <div class="container">${sectionHead(t("home.sectors"), t("home.sectorsTitle"), t("home.sectorsDesc"))}</div>
+      <div class="sectors-marquee">
+        <div class="sectors-marquee-wrap">
+          <div class="sectors-marquee-track">
+            <ul class="sector-pills">${sectorPills}</ul>
+            <ul class="sector-pills" aria-hidden="true">${sectorPills}</ul>
+          </div>
+        </div>
       </div>
+      <div class="container center-cta"><a href="${link(mode, "sektorler")}" class="btn btn-outline">${esc(t("home.allSectors"))} ${ICON.arrow}</a></div>
     </section>
 
     <section class="cta-band">
@@ -386,13 +417,22 @@ function homeMain(mode) {
       </div>
     </section>
 
-    <section class="section">
+    <section class="section refs-home">
       <div class="container">
         ${sectionHead(t("home.references"), t("home.referencesTitle"), t("home.referencesDesc"))}
-        <ul class="index-list">
-          ${refItems}
-        </ul>
-        <div class="center-cta"><a href="${link(mode, "referanslar")}" class="btn btn-outline">${esc(t("home.allReferences"))} ${ICON.arrow}</a></div>
+        <div class="ref-carousel" data-ref-carousel>
+          <ul class="ref-track" tabindex="0" aria-label="${esc(t("home.references"))}">
+          ${refCards}
+          </ul>
+          <div class="ref-controls">
+            <div class="ref-dots"></div>
+            <div class="ref-arrows">
+              <button type="button" class="ref-arrow ref-prev" aria-label="${esc(t("aria.prev"))}">${ICON.arrow}</button>
+              <button type="button" class="ref-arrow ref-next" aria-label="${esc(t("aria.next"))}">${ICON.arrow}</button>
+            </div>
+          </div>
+        </div>
+        <div class="center-cta"><a href="${link(mode, "referanslar")}" class="btn btn-primary">${esc(t("home.allReferences"))} ${ICON.arrow}</a></div>
       </div>
     </section>
 
@@ -488,8 +528,8 @@ function mediaGallery(mode, images, alt, extraClass = "") {
           <div class="gallery-track">
             ${slides}
           </div>
-          <button type="button" class="gallery-arrow gallery-prev" aria-label="Önceki">${ICON.arrow}</button>
-          <button type="button" class="gallery-arrow gallery-next" aria-label="Sonraki">${ICON.arrow}</button>
+          <button type="button" class="gallery-arrow gallery-prev" aria-label="${esc(t("aria.prev"))}">${ICON.arrow}</button>
+          <button type="button" class="gallery-arrow gallery-next" aria-label="${esc(t("aria.next"))}">${ICON.arrow}</button>
           <div class="gallery-dots">${dots}</div>
         </div>`;
 }
@@ -508,7 +548,8 @@ function productMain(mode, p) {
     .filter(([k, v]) => k && v && v !== "—")
     .map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
   const quick = seriesRow + quickRows;
-  const features = p.features.map((f) => `<li>${ICON.check}<span>${mdInline(f)}</span></li>`).join("\n          ");
+  // Öne çıkan özellikler: tüm ürünlerde aynı standart (tik); metne yazılmış "•" işaretleri atılır
+  const features = p.features.map((f) => `<li>${ICON.check}<span>${mdInline(stripBullet(f))}</span></li>`).join("\n          ");
   const usage = p.usage
     ? `<div class="usage-block"><h3 class="block-title">${esc(t("product.usage"))}</h3><div class="usage-chips">${p.usage.map((u) => `<span>${esc(u)}</span>`).join("")}</div></div>`
     : "";
@@ -518,7 +559,7 @@ function productMain(mode, p) {
         <div class="products-grid">${related.map((r) => productCard(mode, r)).join("")}</div>
       </div></section>`
     : "";
-  const intro = p.intro.map((para) => `<p>${mdInline(para)}</p>`).join("\n          ");
+  const intro = descBlocks(p.intro);
 
   return `    <div data-live-product="${esc(p.slug)}">
     <nav class="breadcrumb"><div class="container"><a href="${link(mode, "index")}">${esc(t("breadcrumb.home"))}</a> ${ICON.arrow} <a href="${link(mode, "urunler")}">${esc(t("breadcrumb.products"))}</a> ${ICON.arrow} <span>${esc(p.name)}</span></div></nav>
@@ -531,7 +572,7 @@ function productMain(mode, p) {
           <dl class="quick-specs" data-live="quickSpecs" data-series-label="${esc(t("spec.series"))}">${quick}</dl>
           <div class="product-hero-actions">
             <a href="${link(mode, "iletisim")}" class="btn btn-primary btn-lg">${esc(t("cta.quote"))} ${ICON.arrow}</a>
-            ${p.pdf ? `<a href="${asset(mode, p.pdf)}" target="_blank" rel="noopener" class="btn btn-outline btn-lg">${esc(t("product.catalogDownload"))}</a>` : ""}
+            ${p.pdf ? `<a href="${asset(mode, p.pdf)}" target="_blank" rel="noopener" class="btn btn-outline btn-lg btn-doc">${ICON.doc} ${esc(t("product.catalogDownload"))}</a>` : ""}
           </div>
         </div>
       </div>
@@ -540,7 +581,7 @@ function productMain(mode, p) {
       <div class="container product-detail-grid${features ? "" : " product-detail-grid--single"}">
         <div class="product-desc">
           <h2 class="section-title">${esc(t("product.description"))}</h2>
-          <div data-live="intro">
+          <div class="desc" data-live="intro">
           ${intro}
           </div>
           ${usage}
@@ -698,7 +739,7 @@ function referanslarMain(mode) {
     ["factory-welding.jpg", t("ref.photo.welding")],
     ["factory-assembly.jpg", t("ref.photo.assembly")],
   ].map(([file, alt]) => `<figure class="ref-photo"><img src="${asset(mode, `assets/media/${file}`)}" alt="${esc(alt)}" loading="lazy" /><figcaption>${esc(alt)}</figcaption></figure>`).join("\n        ");
-  const grid = references.map((r) => `<li>${esc(r)}</li>`).join("\n        ");
+  const grid = references.map((r) => refCard(mode, r)).join("\n        ");
   const fileBtn = referencesFile
     ? `<div class="center-cta"><a href="${asset(mode, referencesFile)}" target="_blank" rel="noopener" class="btn btn-primary btn-lg">${esc(t("page.referencesFileBtn"))} ${ICON.arrow}</a></div>`
     : "";
@@ -708,7 +749,7 @@ function referanslarMain(mode) {
         <div class="ref-photo-grid">
         ${refGallery}
         </div>
-        <ul class="index-list" style="margin-top:3rem">
+        <ul class="ref-wall">
         ${grid}
         </ul>
         ${fileBtn}

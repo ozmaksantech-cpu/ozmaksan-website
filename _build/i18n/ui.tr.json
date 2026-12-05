@@ -20,7 +20,7 @@
   "footer.credit": "Site tasarımı ve yayını:",
   "product.view": "İncele",
   "product.catalog": "Katalog (PDF)",
-  "product.catalogDownload": "Katalog İndir (PDF)",
+  "product.catalogDownload": "Teknik Doküman",
   "product.description": "Ürün Açıklaması",
   "product.features": "Öne Çıkan Özellikler",
   "product.similar": "Benzer Ürünler",
@@ -196,5 +196,7 @@
   "aria.hero": "Ana tanıtım",
   "aria.exportMap": "{brand} ihracat haritası",
   "alt.certsBanner": "{brand} sertifika ve onay logoları",
-  "alt.homeAbout": "{brand} Gaziantep üretim tesisi ve kontrol panelleri"
+  "alt.homeAbout": "{brand} Gaziantep üretim tesisi ve kontrol panelleri",
+  "aria.prev": "Önceki",
+  "aria.next": "Sonraki"
 }

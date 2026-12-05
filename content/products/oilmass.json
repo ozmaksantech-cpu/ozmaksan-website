@@ -51,44 +51,5 @@
   "images": [
     "assets/products/oilmass-2.jpg"
   ],
-  "pdf": "assets/catalogs/oilmass.pdf",
-  "specs": {
-    "columns": [
-      "Model",
-      "Kapasite (kcal/h)",
-      "Yağ Hacmi (Lt)"
-    ],
-    "rows": [
-      [
-        "KKYK500",
-        "500.000",
-        "410"
-      ],
-      [
-        "KKYK1000",
-        "1.000.000",
-        "1.041"
-      ],
-      [
-        "KKYK1500",
-        "1.500.000",
-        "1.507"
-      ],
-      [
-        "KKYK2000",
-        "2.000.000",
-        "2.980"
-      ],
-      [
-        "KKYK2500",
-        "2.500.000",
-        "3.703"
-      ],
-      [
-        "KKYK3000",
-        "3.000.000",
-        "4.090"
-      ]
-    ]
-  }
+  "pdf": "assets/catalogs/oilmass.pdf"
 }

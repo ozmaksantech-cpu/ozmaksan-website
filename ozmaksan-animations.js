@@ -122,6 +122,10 @@
     }
   });
 
+  // Sağdan sola sayfalarda (ar) scrollLeft 0'dan negatife gider: konum mutlak değerle, hedef işaretle hesaplanır
+  const rtlSign = (el) => (getComputedStyle(el).direction === "rtl" ? -1 : 1);
+  const smooth = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+
   /* ── Media galleries (scroll-snap carousel) ── */
   document.querySelectorAll("[data-gallery]").forEach((gallery) => {
     const track = gallery.querySelector(".gallery-track");
@@ -130,10 +134,10 @@
     if (!track || count < 2) return;
 
     const slideW = () => track.clientWidth;
-    const currentIndex = () => Math.round(track.scrollLeft / slideW());
+    const currentIndex = () => Math.round(Math.abs(track.scrollLeft) / slideW());
     const goTo = (i) => {
       const idx = Math.max(0, Math.min(count - 1, i));
-      track.scrollTo({ left: idx * slideW(), behavior: "smooth" });
+      track.scrollTo({ left: idx * slideW() * rtlSign(track), behavior: smooth });
     };
 
     gallery.querySelector(".gallery-prev")?.addEventListener("click", () => goTo(currentIndex() - 1));
@@ -148,6 +152,62 @@
         dots.forEach((d, i) => d.classList.toggle("active", i === idx));
       }, 80);
     }, { passive: true });
+  });
+
+  /* ── Referans kartları: 3 satırlı yatay kaydırıcı; sayfa sayısı ekran genişliğine göre hesaplanır ── */
+  document.querySelectorAll("[data-ref-carousel]").forEach((carousel) => {
+    const track = carousel.querySelector(".ref-track");
+    const dotsWrap = carousel.querySelector(".ref-dots");
+    const prev = carousel.querySelector(".ref-prev");
+    const next = carousel.querySelector(".ref-next");
+    if (!track || !dotsWrap) return;
+
+    const gap = () => parseFloat(getComputedStyle(track).columnGap) || 0;
+    const pageW = () => track.clientWidth + gap();
+    const pageCount = () => Math.max(1, Math.ceil((track.scrollWidth - 2) / pageW()));
+    const maxScroll = () => track.scrollWidth - track.clientWidth;
+    const current = () => {
+      const x = Math.abs(track.scrollLeft);
+      return x >= maxScroll() - 2 ? pageCount() - 1 : Math.round(x / pageW());
+    };
+    const goTo = (i) => {
+      const idx = Math.max(0, Math.min(pageCount() - 1, i));
+      track.scrollTo({ left: Math.min(idx * pageW(), maxScroll()) * rtlSign(track), behavior: smooth });
+    };
+
+    let dots = [];
+    const update = () => {
+      const idx = current();
+      dots.forEach((d, i) => {
+        d.classList.toggle("active", i === idx);
+        d.setAttribute("aria-current", i === idx ? "true" : "false");
+      });
+      if (prev) prev.disabled = idx === 0;
+      if (next) next.disabled = idx >= dots.length - 1;
+    };
+    const renderDots = () => {
+      const n = pageCount();
+      if (n === dots.length) return update();
+      dotsWrap.innerHTML = "";
+      dots = Array.from({ length: n }, (_, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "ref-dot";
+        b.setAttribute("aria-label", `${i + 1} / ${n}`);
+        b.addEventListener("click", () => goTo(i));
+        dotsWrap.appendChild(b);
+        return b;
+      });
+      carousel.classList.toggle("is-single", n < 2);
+      update();
+    };
+
+    prev?.addEventListener("click", () => goTo(current() - 1));
+    next?.addEventListener("click", () => goTo(current() + 1));
+    let t;
+    track.addEventListener("scroll", () => { clearTimeout(t); t = setTimeout(update, 80); }, { passive: true });
+    window.addEventListener("resize", () => { clearTimeout(t); t = setTimeout(renderDots, 120); });
+    renderDots();
   });
 
   /* ── Hero video: mobil autoplay + bozuk dosya poster yedegi ── */
