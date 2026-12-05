@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-05T14:13:38.796Z",
+  "updatedAt": "2026-12-05T14:14:13.294Z",
   "products": [
     {
       "slug": "bioatik-kazanlari",
@@ -194,7 +194,7 @@
       "series": "",
       "fuel": "Doğalgaz / Sıvı Yakıt / Biyokütle",
       "capacity": "Projeye özel",
-      "pdf": ""
+      "pdf": "assets/catalogs/automass.pdf"
     },
     {
       "slug": "reaktorler",
