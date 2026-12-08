@@ -1,32 +1,46 @@
 #!/usr/bin/env bash
-# Exit 0 = SKIP build (sadece içerik/medya değişti)
-# Exit 1 = BUILD yap (kod, şablon, CSS, admin shell değişti)
-set -e
-if [ -z "$CACHED_COMMIT_REF" ] || [ -z "$COMMIT_REF" ]; then
-  exit 1
-fi
-# Commit mesajında [netlify build] varsa her durumda build al.
-# [skip netlify] ile atlanan push'lar Netlify'da "son build" sayılabiliyor; o durumda
-# sonraki içerik commit'i kod değişikliklerini göremeyip build'i yanlışlıkla atlar.
-if git log -1 --pretty=%B "$COMMIT_REF" 2>/dev/null | grep -qi "\[netlify build\]"; then
+# Netlify "ignore" betiği.  Çıkış 0 = build ATLA (kredi harcanmaz)  ·  Çıkış 1 = build AL.
+#
+# Kural: Yalnızca push'un SON commit'i (HEAD) site koduna dokunuyorsa build alınır.
+#  - Yönetim paneli (Decap CMS) kayıtları yalnızca content/ ve assets/ altındaki medyayı değiştirir → build YOK.
+#  - GitHub Action'ın "chore: refresh content catalog + translation cache" commit'i de yalnızca content/ → build YOK.
+#  - Panelden yapılan değişiklikler siteye ozmaksan-live-content.js ile GitHub'dan canlı yansır (yeni ürün/haber dahil).
+#
+# Eskiden son *başarılı* build ile karşılaştırılıyordu: kod içeren bir push yayına çıkamayınca (ör. kredi limiti)
+# sonraki HER panel kaydı o eski kod farkını görüp build başlatıyor ve kredi harcıyordu. Artık yalnızca HEAD'e bakılır.
+# Kod yayını: commit mesajına [netlify build] yazmak her durumda build aldırır.
+set -u
+REF="${COMMIT_REF:-HEAD}"
+
+if git log -1 --pretty=%B "$REF" 2>/dev/null | grep -qi "\[netlify build\]"; then
   echo "Building: forced by [netlify build] in commit message"
   exit 1
 fi
-# İçerik dışı bir şey değiştiyse build gerekli → quiet DEĞİL → exit 1
-if git diff --quiet "$CACHED_COMMIT_REF" "$COMMIT_REF" -- . \
-  ':!content/**' \
-  ':!assets/products/**' \
-  ':!assets/news/**' \
-  ':!assets/catalogs/**' \
-  ':!assets/uploads/**' \
-  ':!_build/translate.mjs' \
-  ':!_build/term-fixes.mjs' \
-  ':!_build/should-build.sh' \
-  ':!.github/**' \
-  ':!*.md'
-then
-  echo "Skipping build: only CMS content/media changed"
+
+# Önceki commit yoksa (ilk commit / sığ klon) karar verilemez → güvenli taraf: build
+if ! git rev-parse -q --verify "${REF}^" >/dev/null 2>&1; then
+  echo "Building: parent commit not available"
+  exit 1
+fi
+
+# Dikkat: kısa biçim ':!_build/...' git'te HATA verir ('_' "pathspec magic" sayılır: Unimplemented pathspec magic '_').
+# Eski betik bu yüzden her commit'te hata alıp "build" diyordu → her panel kaydı kredi yiyordu. Uzun biçim :(exclude) kullanılır.
+changed="$(git diff --name-only "${REF}^" "$REF" -- . \
+  ':(exclude)content/**' \
+  ':(exclude)assets/products/**' \
+  ':(exclude)assets/news/**' \
+  ':(exclude)assets/catalogs/**' \
+  ':(exclude)assets/uploads/**' \
+  ':(exclude)assets/media/**' \
+  ':(exclude)_build/translate.mjs' \
+  ':(exclude)_build/term-fixes.mjs' \
+  ':(exclude).github/**' \
+  ':(exclude)*.md')" || { echo "Building: git diff failed"; exit 1; }
+
+if [ -z "$changed" ]; then
+  echo "Skipping build: last commit only changed CMS content/media (live via ozmaksan-live-content.js)"
   exit 0
 fi
-echo "Building: site code or config changed"
+echo "Building: last commit changed site code:"
+printf '%s\n' "$changed" | head -20
 exit 1

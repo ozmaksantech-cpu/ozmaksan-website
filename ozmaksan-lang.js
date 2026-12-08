@@ -15,8 +15,10 @@
   function pageFile() {
     var parts = location.pathname.split("/").filter(Boolean);
     var last = parts[parts.length - 1] || "index.html";
-    if (!last.endsWith(".html")) return "index.html";
-    return last;
+    if (/\.html$/.test(last)) return last;
+    // Netlify uzantısız adresi de sunar (/kurumsal → kurumsal.html): aynı sayfanın dil karşılığına gidilsin
+    if (/^[a-z0-9-]+$/i.test(last)) return last + ".html";
+    return "index.html";
   }
 
   function setStored(code) {

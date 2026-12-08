@@ -180,6 +180,7 @@
   "cat.productCount": "{count} ürün",
   "nav.allProducts": "Tüm Ürünler",
   "nav.productsMenu": "Ürün kategorilerini aç",
+  "nav.back": "Geri",
   "page.sectors": "Sektörler",
   "page.sectorsTitle": "Hizmet Verdiğimiz <em>Sektörler</em>",
   "page.sectorsDesc": "Özmaksan, geniş ürün yelpazesi ve mühendislik deneyimiyle farklı endüstrilerin ısı, buhar ve enerji ihtiyaçlarına yönelik güvenilir, verimli ve sürdürülebilir çözümler sunmaktadır.",
@@ -198,5 +199,9 @@
   "alt.certsBanner": "{brand} sertifika ve onay logoları",
   "alt.homeAbout": "{brand} Gaziantep üretim tesisi",
   "aria.prev": "Önceki",
-  "aria.next": "Sonraki"
+  "aria.next": "Sonraki",
+  "notfound.title": "Sayfa bulunamadı",
+  "notfound.desc": "Aradığınız sayfa taşınmış, adı değişmiş ya da kaldırılmış olabilir.",
+  "notfound.home": "Ana Sayfa",
+  "notfound.products": "Ürünlere Göz At"
 }

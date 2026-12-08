@@ -20,6 +20,7 @@
   "cat.productCount": "{count} منتجات",
   "nav.allProducts": "جميع المنتجات",
   "nav.productsMenu": "فتح فئات المنتجات",
+  "nav.back": "رجوع",
   "page.sectors": "القطاعات",
   "page.sectorsTitle": "القطاعات <em>التي نخدمها</em>",
   "page.sectorsDesc": "بفضل مجموعة منتجاتها الواسعة وخبرتها الهندسية، تقدم Özmaksan حلولاً موثوقة وفعّالة ومستدامة لاحتياجات الحرارة والبخار والطاقة في مختلف الصناعات.",
@@ -92,5 +93,9 @@
   "alt.homeAbout": "منشأة إنتاج {brand} في غازي عنتاب",
   "product.catalogDownload": "الوثائق الفنية",
   "aria.prev": "السابق",
-  "aria.next": "التالي"
+  "aria.next": "التالي",
+  "notfound.title": "الصفحة غير موجودة",
+  "notfound.desc": "ربما تم نقل الصفحة التي تبحث عنها أو تغيير اسمها أو حذفها.",
+  "notfound.home": "الصفحة الرئيسية",
+  "notfound.products": "تصفح المنتجات"
 }

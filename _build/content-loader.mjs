@@ -6,6 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as defaults from "./data.mjs";
+import { productSlugOf, newsSlugOf } from "./slug.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SITE_ROOT = path.resolve(__dirname, "..");
@@ -112,15 +113,10 @@ function normalizeProduct(p) {
   out.order = Number.isFinite(Number(out.order)) && out.order !== "" && out.order != null ? Number(out.order) : 999;
   out.subcategory = out.subcategory || "";
 
-  if (!out.slug && out.name) {
-    out.slug = String(out.name)
-      .toLowerCase()
-      .replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ş/g, "s")
-      .replace(/ı/g, "i").replace(/ö/g, "o").replace(/ç/g, "c")
-      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-      .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
-      .slice(0, 60);
-  }
+  // Adres: slug alanı, boşsa addan üretilir (write-catalog.mjs ile aynı kural → canlı katalog aynı adresi bulur)
+  out.slug = productSlugOf(out, out.file);
+  // content/products/<file>.json — slug dosya adından farklı olabilir (ör. steamax.json → urun-steamax-boiler)
+  out.file = out.file || out.slug;
 
   // Eksik alanlara güvenli varsayılan
   out.series = out.series || "";
@@ -135,28 +131,20 @@ function normalizeProduct(p) {
   return out;
 }
 
-function slugify(s) {
-  return String(s || "")
-    .toLowerCase()
-    .replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ş/g, "s")
-    .replace(/ı/g, "i").replace(/ö/g, "o").replace(/ç/g, "c")
-    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
-    .slice(0, 60);
-}
-
 function normalizeNews(n, fileSlug = "") {
   if (!n || typeof n !== "object") return n;
-  const slug = n.slug || slugify(n.title) || fileSlug || "haber";
+  const slug = newsSlugOf(n, fileSlug);
   return {
     ...n,
     slug,
+    file: fileSlug || slug,
     title: n.title || "",
     excerpt: n.excerpt || "",
     body: n.body || "",
     image: normalizeAssetPath(n.image),
     images: unwrapList(n.images, ["image", "src", "photo"]).map(normalizeAssetPath).filter(Boolean),
-    dateLabel: n.dateLabel || n.date || "",
+    // Boşsa build tarihi dile göre biçimler (formatNewsDate); ISO tarih ("2026-12-08") sayfaya yazılmaz
+    dateLabel: n.dateLabel || "",
   };
 }
 
@@ -213,13 +201,17 @@ function normalizeSite(site) {
   };
 }
 
+// Her kayda dosya adı (uzantısız) eklenir: canlı içerik betiği JSON'u bu adla GitHub'dan çeker
 function loadFolderJson(dir) {
   if (!fs.existsSync(dir)) return [];
   return fs
     .readdirSync(dir)
-    .filter((f) => f.endsWith(".json"))
+    .filter((f) => f.endsWith(".json") && f !== "catalog.json")
     .sort()
-    .map((f) => readJson(path.join(dir, f)))
+    .map((f) => {
+      const data = readJson(path.join(dir, f));
+      return data && typeof data === "object" ? { ...data, file: f.replace(/\.json$/i, "") } : null;
+    })
     .filter(Boolean);
 }
 

@@ -180,6 +180,7 @@
   "cat.productCount": "{count} products",
   "nav.allProducts": "All Products",
   "nav.productsMenu": "Open product categories",
+  "nav.back": "Back",
   "page.sectors": "Industries",
   "page.sectorsTitle": "Industries <em>We Serve</em>",
   "page.sectorsDesc": "With its broad product range and engineering experience, Özmaksan provides reliable, efficient and sustainable solutions for the heat, steam and energy needs of diverse industries.",
@@ -198,5 +199,9 @@
   "alt.certsBanner": "{brand} certification and approval logos",
   "alt.homeAbout": "{brand} production facility in Gaziantep",
   "aria.prev": "Previous",
-  "aria.next": "Next"
+  "aria.next": "Next",
+  "notfound.title": "Page not found",
+  "notfound.desc": "The page you are looking for may have been moved, renamed or removed.",
+  "notfound.home": "Home Page",
+  "notfound.products": "Browse Products"
 }

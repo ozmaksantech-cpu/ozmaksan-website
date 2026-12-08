@@ -24,6 +24,10 @@ const exportSvg = fs.readFileSync(path.join(ROOT, "export-map-generated.svg"), "
 
 /* ---------- helpers ---------- */
 const esc = escHtml;
+// Öznitelik değeri için: escHtml tırnak işaretini kaçırmaz
+const escAttr = (s) => esc(s).replace(/"/g, "&quot;");
+// Canlı içerik betiğine (ozmaksan-live-content.js) sayfanın dilindeki arayüz metinlerini taşır
+const jsonAttr = (o) => escAttr(JSON.stringify(o));
 /** Statik site: göreli varlık yolu; alt dil klasörlerinde ../ ile köke çıkar */
 const asset = (_mode, p) => {
   const clean = String(p || "").replace(/^\/+/, "");
@@ -75,13 +79,13 @@ const MONTH_NAMES = {
   ar: ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"],
 };
 function formatNewsDate(iso) {
-  const [y, m, d] = iso.split("-");
+  if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}/.test(String(iso || ""))) return String(iso || "");
+  const [y, m, d] = String(iso).slice(0, 10).split("-");
   const months = MONTH_NAMES[localeCode] || MONTH_NAMES.tr;
   return `${Number(d)} ${months[Number(m) - 1]} ${y}`;
 }
 
 const ICON = {
-  facebook: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 12a10 10 0 10-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.2c-1.2 0-1.6.8-1.6 1.6V12h2.7l-.4 2.9h-2.3v7A10 10 0 0022 12z"/></svg>',
   instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>',
   linkedin: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5A2.5 2.5 0 002.5 6 2.5 2.5 0 005 8.5 2.5 2.5 0 007.5 6 2.5 2.5 0 004.98 3.5zM3 9h4v12H3zM10 9h3.8v1.7h.1c.5-1 1.8-2 3.7-2 4 0 4.7 2.6 4.7 6V21h-4v-5.3c0-1.3 0-2.9-1.8-2.9s-2 1.4-2 2.8V21h-4z"/></svg>',
   youtube: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M23 12s0-3.2-.4-4.7a2.5 2.5 0 00-1.8-1.8C19.3 5 12 5 12 5s-7.3 0-8.8.5A2.5 2.5 0 001.4 7.3C1 8.8 1 12 1 12s0 3.2.4 4.7a2.5 2.5 0 001.8 1.8C4.7 19 12 19 12 19s7.3 0 8.8-.5a2.5 2.5 0 001.8-1.8C23 15.2 23 12 23 12zM9.8 15.3V8.7l5.7 3.3z"/></svg>',
@@ -149,8 +153,9 @@ function refSlug(name) {
 function refCard(mode, name) {
   const slug = refSlug(name);
   const file = ["svg", "png", "webp", "jpg"].map((ext) => `${slug}.${ext}`).find((f) => refLogoFiles.includes(f));
+  // Logolar eski siteden alınıp tek tip 400x200 (2:1) beyaz zemine oturtuldu
   const inner = file
-    ? `<img src="${asset(mode, `assets/media/refs/${file}`)}" alt="${esc(name)}" loading="lazy" />`
+    ? `<img src="${asset(mode, `assets/media/refs/${file}`)}" alt="${esc(name)}" width="400" height="200" loading="lazy" />`
     : `<span class="ref-name">${esc(name)}</span>`;
   return `<li class="ref-card${file ? " ref-card--logo" : ""}">${inner}</li>`;
 }
@@ -162,32 +167,52 @@ function productsInOrder() {
   return [...inCategories, ...products.filter((p) => !inCategories.includes(p))];
 }
 
-/* Başlıktaki "Ürünler" menüsü: solda kategoriler, sağda seçili kategorinin ürünleri; mobilde akordeon */
+/* Başlıktaki "Ürünler" menüsü. Durumu ozmaksan-animations.js yönetir; aynı anda yalnızca bir kategori açıktır.
+   Masaüstü: solda kategoriler, ortada seçili kategorinin ürünleri, sağda üzerine gelinen ürünün önizlemesi.
+   Mobil (≤1150 px): kayan katmanlar — Menü → Ürünler (kategoriler) → Kategori (ürünler). */
+const CHEVRON = '<svg class="chev" viewBox="0 0 6 10" aria-hidden="true"><path d="M1 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function productsDrawer(mode) {
-  const cats = categories
-    .map((c) => {
-      const items = products.filter((p) => p.category === c.key);
-      if (!items.length) return "";
+  const productsLabel = nav.find((n) => n.href === "urunler")?.label || t("nav.products");
+  const back = (label) =>
+    `<button type="button" class="nav-back" aria-label="${esc(t("nav.back"))}: ${esc(label)}">${CHEVRON}<span>${esc(label)}</span></button>`;
+  // Tüm kategoriler basılır; ürünü olmayan kategori gizli kalır. Panelden ürün eklenip silinince
+  // ozmaksan-live-content.js listeleri content/catalog.json'a göre build beklemeden günceller.
+  const cats = categories.map((c) => ({ c, items: products.filter((p) => p.category === c.key) }));
+  const catItems = cats
+    .map(({ c, items }) => `<li${items.length ? "" : " hidden"}><button type="button" class="nav-cat-btn" id="navcat-${c.key}-btn" data-cat="${c.key}" aria-controls="navcat-${c.key}" aria-expanded="false"><span>${esc(c.label)}</span>${CHEVRON}</button></li>`)
+    .join("\n              ");
+  const panels = cats
+    .map(({ c, items }) => {
       const groups = groupProducts(items)
-        .map((g) => `${g.key ? `<p class="nav-subcat">${esc(t(`subcat.${g.key}`))}</p>` : ""}
-              <ul>${g.items.map((p) => `<li><a href="${link(mode, productSlug(p))}" data-live-pname="${esc(p.slug)}">${esc(p.name)}</a></li>`).join("")}</ul>`)
-        .join("");
-      return `<li class="nav-cat">
-            <button type="button" class="nav-cat-btn" aria-expanded="false">${esc(c.label)}${CARET}</button>
-            <div class="nav-cat-panel">
+        .map((g) => `${g.key ? `<p class="nav-subcat" data-subcat="${escAttr(g.key)}">${esc(t(`subcat.${g.key}`))}</p>` : ""}<ul class="nav-prod-list">${g.items
+          .map((p) => `<li><a href="${link(mode, productSlug(p))}" data-live-pname="${escAttr(p.slug)}" data-img="${escAttr(asset(mode, p.image))}" data-tagline="${escAttr(p.tagline || "")}">${esc(p.name)}</a></li>`)
+          .join("")}</ul>`)
+        .join("\n              ");
+      return `<div class="nav-cat-panel" id="navcat-${c.key}" data-cat="${c.key}" role="group" aria-labelledby="navcat-${c.key}-btn"${items.length ? "" : " hidden"}>
+              <div class="nav-layer-head">${back(productsLabel)}</div>
               <a class="nav-cat-all" href="${link(mode, "urunler")}#${c.key}">${esc(c.label)} ${ICON.arrow}</a>
               ${groups}
-            </div>
-          </li>`;
+            </div>`;
     })
-    .filter(Boolean)
-    .join("\n          ");
-  return `<div class="nav-drawer">
+    .join("\n            ");
+  return `<div class="nav-drawer" id="nav-drawer">
         <div class="nav-drawer-inner">
-          <ul class="nav-cat-list">
-          ${cats}
-          </ul>
-          <a class="nav-drawer-all" href="${link(mode, "urunler")}">${esc(t("nav.allProducts"))} ${ICON.arrow}</a>
+          <div class="nav-cats">
+            <div class="nav-layer-head">${back(t("aria.menu"))}<p class="nav-layer-title">${esc(productsLabel)}</p></div>
+            <ul class="nav-cat-list">
+              ${catItems}
+            </ul>
+            <a class="nav-drawer-all" href="${link(mode, "urunler")}">${esc(t("nav.allProducts"))} ${ICON.arrow}</a>
+          </div>
+          <div class="nav-panels" data-subcats="${jsonAttr({ sivigaz: t("subcat.sivigaz"), kati: t("subcat.kati") })}">
+            ${panels}
+          </div>
+          <a class="nav-preview" href="${link(mode, "urunler")}" tabindex="-1" aria-hidden="true">
+            <span class="nav-preview-media"><img alt="" decoding="async" /></span>
+            <strong class="nav-preview-name"></strong>
+            <span class="nav-preview-tag"></span>
+            <span class="nav-preview-more">${esc(t("product.view"))} ${ICON.arrow}</span>
+          </a>
         </div>
       </div>`;
 }
@@ -199,7 +224,7 @@ function header(mode, active, pageSlug = active) {
       const a = `<a href="${link(mode, n.href)}"${n.href === active ? ' class="active"' : ""}>${esc(n.label)}</a>`;
       if (n.href !== "urunler") return a;
       return `<div class="nav-item has-drawer">
-        ${a}<button type="button" class="nav-drawer-toggle" aria-expanded="false" aria-label="${esc(t("nav.productsMenu"))}">${CARET}</button>
+        ${a}<button type="button" class="nav-drawer-toggle" aria-expanded="false" aria-controls="nav-drawer" aria-label="${esc(t("nav.productsMenu"))}">${CARET}</button>
         ${productsDrawer(mode)}
       </div>`;
     })
@@ -209,14 +234,17 @@ function header(mode, active, pageSlug = active) {
       <a href="${link(mode, "index")}" class="logo">
         <img src="${asset(mode, "assets/media/logo-cropped.png")}" alt="${esc(company.brand)} — ${esc(company.slogan)}" width="213" height="44" />
       </a>
-      <nav class="main-nav" aria-label="${esc(t("aria.mainNav"))}">
+      <nav class="main-nav" id="main-nav" aria-label="${esc(t("aria.mainNav"))}">
+        <div class="mnav-body">
         ${links}
+        <a href="${link(mode, "iletisim")}" class="btn btn-primary mnav-cta">${esc(t("cta.quote"))} ${ICON.arrow}</a>
+        </div>
       </nav>
       <div class="lang-switcher" aria-label="${esc(t("lang.switch"))}">
         ${langSwitcher(pageSlug)}
       </div>
       <a href="${link(mode, "iletisim")}" class="btn btn-primary btn-sm">${esc(t("cta.quote"))}</a>
-      <button class="menu-toggle" aria-label="${esc(t("aria.menu"))}" aria-expanded="false"><span></span><span></span><span></span></button>
+      <button type="button" class="menu-toggle" aria-label="${esc(t("aria.menu"))}" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
     </div>
   </header>
   <div class="nav-overlay" aria-hidden="true"></div>`;
@@ -225,10 +253,9 @@ function header(mode, active, pageSlug = active) {
 function footer(mode) {
   const s = company.social;
   const social = `<div class="footer-social">
-        <a href="${s.facebook}" target="_blank" rel="noopener" aria-label="Facebook">${ICON.facebook}</a>
-        <a href="${s.instagram}" target="_blank" rel="noopener" aria-label="Instagram">${ICON.instagram}</a>
-        <a href="${s.linkedin}" target="_blank" rel="noopener" aria-label="LinkedIn">${ICON.linkedin}</a>
-        <a href="${s.youtube}" target="_blank" rel="noopener" aria-label="YouTube">${ICON.youtube}</a>
+        <a href="${escAttr(s.instagram)}" data-live-co="social.instagram" target="_blank" rel="noopener" aria-label="Instagram">${ICON.instagram}</a>
+        <a href="${escAttr(s.linkedin)}" data-live-co="social.linkedin" target="_blank" rel="noopener" aria-label="LinkedIn">${ICON.linkedin}</a>
+        <a href="${escAttr(s.youtube)}" data-live-co="social.youtube" target="_blank" rel="noopener" aria-label="YouTube">${ICON.youtube}</a>
       </div>`;
   const catLinks = categories
     .map((c) => `<li><a href="${link(mode, "urunler")}#${c.key}">${esc(c.label)}</a></li>`)
@@ -254,9 +281,9 @@ function footer(mode) {
       <div>
         <h4>${esc(t("footer.contact"))}</h4>
         <ul class="footer-contact">
-          <li>${ICON.pin}<span>${esc(company.address)}</span></li>
-          <li>${ICON.phone}<a href="tel:${company.phones[0].replace(/\s/g, "")}">${esc(company.phones[0])}</a></li>
-          <li>${ICON.mail}<a href="mailto:${company.email}">${esc(company.email)}</a></li>
+          <li>${ICON.pin}<span data-live-co="address">${esc(company.address)}</span></li>
+          <li>${ICON.phone}<a href="tel:${escAttr(company.phones[0].replace(/\s/g, ""))}" data-live-co="phone">${esc(company.phones[0])}</a></li>
+          <li>${ICON.mail}<a href="mailto:${escAttr(company.email)}" data-live-co="email">${esc(company.email)}</a></li>
         </ul>
       </div>
     </div>
@@ -282,8 +309,8 @@ ${main}
 // anchorId: Ürünler sayfasında her kategorinin ilk kartı menüdeki "urunler#buhar" bağlantılarının hedefidir.
 function productCard(mode, p, anchorId = "") {
   const href = link(mode, productSlug(p));
-  return `<article class="news-card product-tile"${anchorId ? ` id="${esc(anchorId)}"` : ""} data-product-slug="${esc(p.slug)}">
-        <a class="news-card-media" href="${href}"><img src="${asset(mode, p.image)}" alt="${esc(p.name)}" loading="lazy" /></a>
+  return `<article class="news-card product-tile"${anchorId ? ` id="${escAttr(anchorId)}"` : ""} data-product-slug="${escAttr(p.slug)}">
+        <a class="news-card-media" href="${href}"><img src="${escAttr(asset(mode, p.image))}" alt="${escAttr(p.name)}" loading="lazy" /></a>
         <div class="news-card-body">
           <span class="news-date">${p.series ? esc(p.series) : "&nbsp;"}</span>
           <h3><a href="${href}">${esc(p.name)}</a></h3>
@@ -293,11 +320,33 @@ function productCard(mode, p, anchorId = "") {
       </article>`;
 }
 
+/* Canlı listeler: ozmaksan-live-content.js content/catalog.json'a göre yeni ürün/haberi ekler, silineni çıkarır, sırayı
+   düzeltir (panel kaydı build almaz). category: yalnızca o kategori (benzer ürünler); anchors: kategori ilk kartına id. */
+function productListAttrs({ category = null, exclude = null, limit = 0, anchors = false } = {}) {
+  return [
+    `data-live-list="products"`,
+    `data-cat-order="${escAttr(categories.map((c) => c.key).join(","))}"`,
+    category !== null ? `data-category="${escAttr(category)}"` : "",
+    exclude !== null ? `data-exclude="${escAttr(exclude)}"` : "",
+    limit ? `data-limit="${limit}"` : "",
+    anchors ? "data-anchors" : "",
+    `data-label-view="${escAttr(t("product.view"))}"`,
+  ].filter(Boolean).join(" ");
+}
+function newsListAttrs({ exclude = "", limit = 0 } = {}) {
+  return [
+    `data-live-list="news"`,
+    exclude ? `data-exclude="${escAttr(exclude)}"` : "",
+    limit ? `data-limit="${limit}"` : "",
+    `data-label-more="${escAttr(t("news.readMore"))}"`,
+  ].filter(Boolean).join(" ");
+}
+
 function newsCard(mode, n, featured = false) {
   const img = n.image
-    ? `<img src="${asset(mode, n.image)}" alt="${esc(n.title)}" loading="lazy" />`
+    ? `<img src="${escAttr(asset(mode, n.image))}" alt="${escAttr(n.title)}" loading="lazy" />`
     : `<div class="news-card-placeholder">${ICON.web}</div>`;
-  return `<article class="news-card${featured ? " news-card-featured" : ""}" data-news-slug="${esc(n.slug)}">
+  return `<article class="news-card${featured ? " news-card-featured" : ""}" data-news-slug="${escAttr(n.slug)}">
         <a class="news-card-media" href="${link(mode, newsSlug(n))}">${img}</a>
         <div class="news-card-body">
           <time class="news-date" datetime="${esc(n.date)}">${esc(n.dateLabel || formatNewsDate(n.date))}</time>
@@ -390,7 +439,7 @@ function homeMain(mode) {
     <section class="section" id="urunler">
       <div class="container">
         ${sectionHead(t("home.productGroups"), t("home.productGroupsTitle"), t("home.productGroupsDesc"))}
-        <div class="products-grid">
+        <div class="products-grid" data-live-prune="products">
         ${featured.map((p) => productCard(mode, p)).join("\n        ")}
         </div>
         <div class="center-cta"><a href="${link(mode, "urunler")}" class="btn btn-primary btn-lg">${esc(t("home.allProducts"))} ${ICON.arrow}</a></div>
@@ -439,7 +488,7 @@ function homeMain(mode) {
     <section class="section news-home">
       <div class="container">
         ${sectionHead(t("home.news"), t("home.newsTitle"), t("home.newsDesc"))}
-        <div class="news-grid">
+        <div class="news-grid" ${newsListAttrs({ limit: 4 })}>
         ${news.slice(0, 4).map((n) => newsCard(mode, n)).join("\n        ")}
         </div>
         <div class="center-cta"><a href="${link(mode, "haberler")}" class="btn btn-outline">${esc(t("home.allNews"))} ${ICON.arrow}</a></div>
@@ -505,7 +554,7 @@ function urunlerMain(mode) {
   return `    ${pageHero(mode, t("page.products"), t("page.productsTitle"), t("page.productsDesc"), "factory-production.jpg", "heroProducts")}
     <section class="section products-page-section">
       <div class="container">
-        <div class="news-grid news-grid-all">
+        <div class="news-grid news-grid-all" ${productListAttrs({ anchors: true })}>
         ${cards}
         </div>
       </div>
@@ -553,16 +602,22 @@ function productMain(mode, p) {
   const usage = p.usage
     ? `<div class="usage-block"><h3 class="block-title">${esc(t("product.usage"))}</h3><div class="usage-chips">${p.usage.map((u) => `<span>${esc(u)}</span>`).join("")}</div></div>`
     : "";
-  const relatedHtml = related.length
-    ? `<section class="section sectors"><div class="container">
-        ${sectionHead(t("product.similar"), `${esc(categories.find((c) => c.key === p.category).label)}`)}
-        <div class="products-grid">${related.map((r) => productCard(mode, r)).join("")}</div>
-      </div></section>`
-    : "";
+  // Benzer ürünler: boşsa gizli basılır; canlı içerik betiği katalogdan doldurur (panelden eklenen ürün dahil)
+  const catLabel = categories.find((c) => c.key === p.category)?.label || "";
+  const relatedHtml = `<section class="section sectors" data-live-related${related.length ? "" : " hidden"}><div class="container">
+        ${sectionHead(t("product.similar"), esc(catLabel))}
+        <div class="products-grid" ${productListAttrs({ category: p.category || "", exclude: p.slug, limit: 3 })}>${related.map((r) => productCard(mode, r)).join("")}</div>
+      </div></section>`;
+  // Panelden gelen değişiklikleri (galeri, PDF, özellikler…) sayfanın dilinde kurmak için gereken arayüz metinleri
+  const labels = {
+    prev: t("aria.prev"), next: t("aria.next"), doc: t("product.catalogDownload"), features: t("product.features"),
+    fuel: t("spec.fuel"), type: t("spec.type"), capacity: t("spec.capacity"), pressure: t("spec.pressure"), efficiency: t("spec.efficiency"),
+    cats: Object.fromEntries(categories.map((c) => [c.key, c.label])),
+  };
   const intro = descBlocks(p.intro);
 
-  return `    <div data-live-product="${esc(p.slug)}">
-    <nav class="breadcrumb"><div class="container"><a href="${link(mode, "index")}">${esc(t("breadcrumb.home"))}</a> ${ICON.arrow} <a href="${link(mode, "urunler")}">${esc(t("breadcrumb.products"))}</a> ${ICON.arrow} <span>${esc(p.name)}</span></div></nav>
+  return `    <div data-live-product="${escAttr(p.file || p.slug)}" data-slug="${escAttr(p.slug)}" data-category="${escAttr(p.category || "")}" data-labels="${jsonAttr(labels)}">
+    <nav class="breadcrumb"><div class="container"><a href="${link(mode, "index")}">${esc(t("breadcrumb.home"))}</a> ${ICON.arrow} <a href="${link(mode, "urunler")}">${esc(t("breadcrumb.products"))}</a> ${ICON.arrow} <span data-live="crumb">${esc(p.name)}</span></div></nav>
     <section class="section product-hero-sec">
       <div class="container product-hero">
         <div class="product-hero-media">${mediaGallery(mode, [p.image, ...(p.images || [])], p.name)}</div>
@@ -570,9 +625,9 @@ function productMain(mode, p) {
           <h1 data-live="name">${esc(p.name)}</h1>
           <p class="product-tagline" data-live="tagline">${esc(p.tagline)}</p>
           <dl class="quick-specs" data-live="quickSpecs" data-series-label="${esc(t("spec.series"))}">${quick}</dl>
-          <div class="product-hero-actions">
+          <div class="product-hero-actions" data-pdf="${escAttr(p.pdf || "")}">
             <a href="${link(mode, "iletisim")}" class="btn btn-primary btn-lg">${esc(t("cta.quote"))} ${ICON.arrow}</a>
-            ${p.pdf ? `<a href="${asset(mode, p.pdf)}" target="_blank" rel="noopener" class="btn btn-outline btn-lg btn-doc">${ICON.doc} ${esc(t("product.catalogDownload"))}</a>` : ""}
+            ${p.pdf ? `<a href="${escAttr(asset(mode, p.pdf))}" target="_blank" rel="noopener" class="btn btn-outline btn-lg btn-doc" data-live="pdf">${ICON.doc} ${esc(t("product.catalogDownload"))}</a>` : ""}
           </div>
         </div>
       </div>
@@ -679,7 +734,7 @@ function haberlerMain(mode) {
   return `    ${pageHero(mode, t("page.news"), t("page.newsTitle"), t("page.newsDesc"), "factory-aerial.jpg", "heroNews")}
     <section class="section">
       <div class="container">
-        <div class="news-grid news-grid-all">
+        <div class="news-grid news-grid-all" ${newsListAttrs()}>
         ${cards}
         </div>
       </div>
@@ -702,15 +757,15 @@ function newsDetailMain(mode, n) {
   const img = galleryHtml
     ? `<figure class="news-detail-figure">${galleryHtml}</figure>`
     : "";
-  return `    <article class="news-detail" data-live-news="${esc(n.slug)}">
+  return `    <article class="news-detail" data-live-news="${escAttr(n.file || n.slug)}" data-slug="${escAttr(n.slug)}" data-label-prev="${escAttr(t("aria.prev"))}" data-label-next="${escAttr(t("aria.next"))}">
       <div class="container news-detail-inner">
         <nav class="breadcrumb" aria-label="Konum">
           <a href="${link(mode, "index")}">${esc(t("breadcrumb.home"))}</a><span>/</span>
           <a href="${link(mode, "haberler")}">${esc(t("breadcrumb.news"))}</a><span>/</span>
-          <span>${esc(n.title.length > 50 ? `${n.title.slice(0, 50)}…` : n.title)}</span>
+          <span data-live="crumb">${esc(n.title.length > 50 ? `${n.title.slice(0, 50)}…` : n.title)}</span>
         </nav>
         <header class="news-detail-head">
-          <time datetime="${esc(n.date)}">${esc(n.dateLabel || formatNewsDate(n.date))}</time>
+          <time datetime="${escAttr(n.date)}" data-live="date">${esc(n.dateLabel || formatNewsDate(n.date))}</time>
           <h1 data-live="title">${esc(n.title)}</h1>
         </header>
         ${img}
@@ -719,7 +774,7 @@ function newsDetailMain(mode, n) {
         </div>
         ${related.length ? `<section class="news-related">
           <h2 class="block-title">${esc(t("news.other"))}</h2>
-          <div class="news-grid news-grid-compact">
+          <div class="news-grid news-grid-compact" ${newsListAttrs({ exclude: n.slug, limit: 3 })}>
           ${related.map((r) => newsCard(mode, r)).join("\n          ")}
           </div>
         </section>` : ""}
@@ -731,14 +786,7 @@ function newsDetailMain(mode, n) {
 
 /* ---------- page: referanslar ---------- */
 function referanslarMain(mode) {
-  const refGallery = [
-    ["ref-abdi-ibrahim.jpg", t("ref.photo.abdiIbrahim")],
-    ["ref-saka-holding.jpg", t("ref.photo.sakaHolding")],
-    ["ref-oba-makarna.jpg", t("ref.photo.obaMakarna")],
-    ["site-logistics.jpg", t("ref.photo.logistics")],
-    ["factory-welding.jpg", t("ref.photo.welding")],
-    ["factory-assembly.jpg", t("ref.photo.assembly")],
-  ].map(([file, alt]) => `<figure class="ref-photo"><img src="${asset(mode, `assets/media/${file}`)}" alt="${esc(alt)}" loading="lazy" /><figcaption>${esc(alt)}</figcaption></figure>`).join("\n        ");
+  // Üstteki 6 fotoğraflık galeri (ref-photo-grid) müşteri isteğiyle şimdilik kaldırıldı; yerine firma logoları kartlarda
   const grid = references.map((r) => refCard(mode, r)).join("\n        ");
   const fileBtn = referencesFile
     ? `<div class="center-cta"><a href="${asset(mode, referencesFile)}" target="_blank" rel="noopener" class="btn btn-primary btn-lg">${esc(t("page.referencesFileBtn"))} ${ICON.arrow}</a></div>`
@@ -746,9 +794,6 @@ function referanslarMain(mode) {
   return `    ${pageHero(mode, t("nav.references"), t("page.referencesTitle"), t("page.referencesDesc"), "corporate-hero.jpg", "heroReferences")}
     <section class="section">
       <div class="container">
-        <div class="ref-photo-grid">
-        ${refGallery}
-        </div>
         <ul class="ref-wall">
         ${grid}
         </ul>
@@ -814,17 +859,16 @@ function iletisimMain(mode) {
         <div class="contact-info">
           <h3 class="contact-info-title">${esc(t("contact.info"))}</h3>
           <ul class="contact-list">
-            <li><div class="contact-icon">${ICON.pin}</div><div><strong>${esc(t("contact.factory"))}</strong><span>${esc(company.address)}</span></div></li>
-            <li><div class="contact-icon">${ICON.phone}</div><div><strong>${esc(t("contact.phone"))}</strong>${phones}</div></li>
-            ${company.companies?.length ? `<li><div class="contact-icon">${ICON.building}</div><div><strong>${esc(t("contact.companies"))}</strong><span>${company.companies.map(esc).join("<br />")}</span></div></li>` : ""}
-            <li><div class="contact-icon">${ICON.mail}</div><div><strong>${esc(t("contact.email"))}</strong><a href="mailto:${company.email}">${esc(company.email)}</a></div></li>
-            <li><div class="contact-icon">${ICON.web}</div><div><strong>${esc(t("contact.web"))}</strong><a href="https://${company.web}" target="_blank" rel="noopener">${esc(company.web)}</a></div></li>
+            <li><div class="contact-icon">${ICON.pin}</div><div><strong>${esc(t("contact.factory"))}</strong><span data-live-co="address">${esc(company.address)}</span></div></li>
+            <li><div class="contact-icon">${ICON.phone}</div><div><strong>${esc(t("contact.phone"))}</strong><span data-live-co="phones">${phones}</span></div></li>
+            ${company.companies?.length ? `<li><div class="contact-icon">${ICON.building}</div><div><strong>${esc(t("contact.companies"))}</strong><span data-live-co="companies">${company.companies.map(esc).join("<br />")}</span></div></li>` : ""}
+            <li><div class="contact-icon">${ICON.mail}</div><div><strong>${esc(t("contact.email"))}</strong><a href="mailto:${escAttr(company.email)}" data-live-co="email">${esc(company.email)}</a></div></li>
+            <li><div class="contact-icon">${ICON.web}</div><div><strong>${esc(t("contact.web"))}</strong><a href="https://${escAttr(company.web)}" data-live-co="web" target="_blank" rel="noopener">${esc(company.web)}</a></div></li>
           </ul>
           <div class="footer-social dark">
-            <a href="${s.facebook}" target="_blank" rel="noopener" aria-label="Facebook">${ICON.facebook}</a>
-            <a href="${s.instagram}" target="_blank" rel="noopener" aria-label="Instagram">${ICON.instagram}</a>
-            <a href="${s.linkedin}" target="_blank" rel="noopener" aria-label="LinkedIn">${ICON.linkedin}</a>
-            <a href="${s.youtube}" target="_blank" rel="noopener" aria-label="YouTube">${ICON.youtube}</a>
+            <a href="${escAttr(s.instagram)}" data-live-co="social.instagram" target="_blank" rel="noopener" aria-label="Instagram">${ICON.instagram}</a>
+            <a href="${escAttr(s.linkedin)}" data-live-co="social.linkedin" target="_blank" rel="noopener" aria-label="LinkedIn">${ICON.linkedin}</a>
+            <a href="${escAttr(s.youtube)}" data-live-co="social.youtube" target="_blank" rel="noopener" aria-label="YouTube">${ICON.youtube}</a>
           </div>
         </div>
         <form class="contact-form" name="teklif" method="POST" data-form-email="${esc(company.email)}" action="${link(mode, "iletisim")}">
@@ -856,6 +900,34 @@ function iletisimMain(mode) {
     </section>`;
 }
 
+/* ---------- page: 404 + panelden eklenen yeni ürün/haber ----------
+   Panelden yeni ürün/haber eklenince build alınmaz (kredi harcanmaz); o adresin HTML dosyası henüz yoktur.
+   Netlify bu durumda 404.html'i (dil klasöründekini) gösterir; ozmaksan-live-content.js adresteki urun-/haber- adını
+   content/catalog.json'dan bulur, içeriği GitHub'dan çekip aşağıdaki şablonlarla sayfayı kurar. Bulamazsa 404 metni kalır.
+   Sonraki kod yayınında (build) bu sayfalar normal statik sayfa olarak üretilir. */
+function notFoundMain(mode) {
+  const skeletonProduct = {
+    slug: "", file: "", name: "", tagline: "", image: "", images: [], intro: [], features: [], quickSpecs: [],
+    pdf: "", category: "", series: "", fuel: "—", type: "—", capacity: "", pressure: "—", efficiency: "—",
+  };
+  const skeletonNews = { slug: "", file: "", title: "", date: "", dateLabel: " ", body: "", image: "", images: [] };
+  const data = { brand: company.brand, cats: Object.fromEntries(categories.map((c) => [c.key, c.label])) };
+  return `    <section class="section notfound-sec" data-live-404>
+      <div class="container notfound">
+        <span class="section-label">404</span>
+        <h1>${esc(t("notfound.title"))}</h1>
+        <p>${esc(t("notfound.desc"))}</p>
+        <div class="notfound-actions">
+          <a href="${link(mode, "index")}" class="btn btn-primary btn-lg">${esc(t("notfound.home"))} ${ICON.arrow}</a>
+          <a href="${link(mode, "urunler")}" class="btn btn-outline btn-lg">${esc(t("notfound.products"))}</a>
+        </div>
+      </div>
+    </section>
+    <template id="oz-tpl-product">${productMain(mode, skeletonProduct)}</template>
+    <template id="oz-tpl-news">${newsDetailMain(mode, skeletonNews)}</template>
+    <script type="application/json" id="oz-404-data">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`;
+}
+
 /* ---------- shared page pieces ---------- */
 function pageHero(mode, label, titleHtml, desc, bgFile, mediaKey) {
   const override = mediaKey && pageMedia?.[mediaKey];
@@ -881,7 +953,7 @@ function ctaBand(mode) {
 }
 
 /* ---------- static HTML doc wrapper ---------- */
-function staticDoc({ title, description, active, main, pageSlug = active }) {
+function staticDoc({ title, description, active, main, pageSlug = active, extraHead = "" }) {
   const cssHref = relRoot ? `${relRoot}/ozmaksan-corporate.css` : "ozmaksan-corporate.css";
   const animHref = relRoot ? `${relRoot}/ozmaksan-animations.js` : "ozmaksan-animations.js";
   const mapHref = relRoot ? `${relRoot}/ozmaksan-export-map.js` : "ozmaksan-export-map.js";
@@ -901,6 +973,7 @@ function staticDoc({ title, description, active, main, pageSlug = active }) {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  ${extraHead}
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}" />
   ${hreflangs}
@@ -947,7 +1020,8 @@ for (const pg of pages) {
 }
 for (const p of products) {
   const html = staticDoc({
-    title: p.seoTitle || `${p.name} — ${categories.find((c) => c.key === p.category).label} | ${company.brand}`,
+    // Kategorisi seçilmemiş (panelde boş bırakılmış) ürün build'i durdurmasın
+    title: p.seoTitle || `${p.name}${categories.find((c) => c.key === p.category) ? ` — ${categories.find((c) => c.key === p.category).label}` : ""} | ${company.brand}`,
     description: p.seoDescription
       || [`${p.name}: ${p.tagline}`, p.capacity, p.fuel].filter((x) => x && x !== "—" && !/^projeye özel$/i.test(x)).join(". ") + ".",
     active: "urunler",
@@ -966,5 +1040,26 @@ for (const n of news) {
   });
   fs.writeFileSync(path.join(outRoot, `${newsSlug(n)}.html`), html);
 }
-console.log(`[${localeCode}] Static pages written:`, pages.length + products.length + news.length);
+// 404: her dil klasöründe (netlify.toml'daki /en/* → /en/404.html kuralları). <base>: sayfa hangi adreste
+// gösterilirse gösterilsin göreli bağlantılar doğru klasöre gider. urun-/haber- adreslerinde içerik kurulurken
+// "bulunamadı" metni kısa süre gizli tutulur (oz-resolving; betik bitince ya da en geç 8 sn sonra kalkar).
+fs.writeFileSync(path.join(outRoot, "404.html"), staticDoc({
+  title: `${t("notfound.title")} | ${company.brand}`,
+  description: t("notfound.desc"),
+  active: "",
+  main: notFoundMain("static"),
+  pageSlug: "404",
+  extraHead: `<base href="${localeCode === "tr" ? "/" : `/${localeCode}/`}" />
+  <meta name="robots" content="noindex" />
+  <script>
+    (function () {
+      var p = (location.pathname.split("/").filter(Boolean).pop() || "").replace(/[.]html$/, "");
+      if (!/^(urun|haber)-./.test(p)) return;
+      var root = document.documentElement;
+      root.classList.add("oz-resolving");
+      setTimeout(function () { root.classList.remove("oz-resolving"); }, 8000);
+    })();
+  </script>`,
+}));
+console.log(`[${localeCode}] Static pages written:`, pages.length + products.length + news.length + 1);
 console.log(`[${localeCode}] Products:`, products.length, "| News:", news.length);

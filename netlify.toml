@@ -318,6 +318,25 @@
   to = "/index.html"
   status = 200
 
+# Dil klasörlerinde bulunamayan sayfa → o dilin 404.html'i (kökte Netlify /404.html'i kendisi kullanır).
+# Panelden yeni eklenen ürün/haberin HTML dosyası build alınana kadar yoktur; 404 sayfasındaki
+# ozmaksan-live-content.js içeriği GitHub'dan çekip sayfayı kurar (build/kredi gerekmez).
+# Netlify kuralı yalnızca dosya YOKSA uygular (shadowing) — mevcut sayfalar etkilenmez.
+[[redirects]]
+  from = "/en/*"
+  to = "/en/404.html"
+  status = 404
+
+[[redirects]]
+  from = "/ru/*"
+  to = "/ru/404.html"
+  status = 404
+
+[[redirects]]
+  from = "/ar/*"
+  to = "/ar/404.html"
+  status = 404
+
 [[headers]]
   for = "/assets/catalogs/*"
   [headers.values]

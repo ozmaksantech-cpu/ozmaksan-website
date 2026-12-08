@@ -15,7 +15,6 @@ export const company = {
   email: "ozmaksan@ozmaksan.com.tr",
   web: "ozmaksan.com.tr",
   social: {
-    facebook: "https://www.facebook.com/OZMAKSANISI/",
     instagram: "https://www.instagram.com/ozmaksan_isi/",
     linkedin:
       "https://www.linkedin.com/in/ozmaksan-isi-san-tic-as-570399161",

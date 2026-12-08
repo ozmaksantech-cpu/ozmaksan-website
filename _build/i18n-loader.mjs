@@ -112,7 +112,7 @@ function trNews(cache) {
     title: trText(cache, n.title),
     excerpt: trText(cache, n.excerpt),
     body: trText(cache, n.body),
-    dateLabel: trText(cache, n.dateLabel || n.date),
+    dateLabel: n.dateLabel ? trText(cache, n.dateLabel) : "",
   }));
 }
 
