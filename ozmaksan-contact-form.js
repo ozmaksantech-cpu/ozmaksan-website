@@ -48,7 +48,10 @@
         if (!res.ok) throw new Error("submit failed");
         return res.json();
       })
-      .then(function () {
+      .then(function (data) {
+        // FormSubmit, form henüz e-postadan etkinleştirilmemişse de HTTP 200 döner (success: "false");
+        // bu durumda ziyaretçiye "alındı" denmez, hata gösterilir.
+        if (!data || String(data.success) !== "true") throw new Error((data && data.message) || "not delivered");
         form.reset();
         showStatus("success", msg("success", "Teşekkürler! Talebiniz alındı."));
       })

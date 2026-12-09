@@ -26,3 +26,7 @@ _build/_*.html
 .idea/
 .vscode/
 .wrangler/
+
+# Build sırasında üretilir (_build/build-all.mjs)
+/sitemap.xml
+/robots.txt

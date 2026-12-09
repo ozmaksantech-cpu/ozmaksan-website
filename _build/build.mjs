@@ -15,6 +15,14 @@ const {
   references, faq, about, exportCountries, news, t, trText,
   featuredProducts, referencesFile, corporate, pageMedia, sectorGroups, certGroups, history, historyOutro,
 } = loadLocalizedData(localeCode);
+// Mutlak adresler (canonical, hreflang, paylaşım önizlemesi). Netlify build'inde URL = sitenin ana adresi
+// (özel alan adı bağlanınca otomatik olarak o olur); yerel build'de canlı Netlify adresi.
+const SITE_URL = String(process.env.URL || "https://ozmaksan2.netlify.app").replace(/\/+$/, "");
+const OG_LOCALE = { tr: "tr_TR", en: "en_US", ru: "ru_RU", ar: "ar_AR" };
+const absUrl = (p) => {
+  const s = String(p || "");
+  return /^https?:\/\//i.test(s) ? s : `${SITE_URL}/${encodeURI(s.replace(/^\/+/, ""))}`;
+};
 const relRoot = localeCode === "tr" ? "" : "..";
 const outRoot = localeCode === "tr" ? ROOT : path.join(ROOT, localeCode);
 if (localeCode !== "tr") fs.mkdirSync(outRoot, { recursive: true });
@@ -44,6 +52,11 @@ function langHref(targetLocale, slug) {
   if (targetLocale === "tr") return `../${file}`;
   return `../${targetLocale}/${file}`;
 }
+/** Site kökünden mutlak yol (canonical, hreflang); ana sayfalar klasör adresiyle: /, /en/ … */
+function sitePath(targetLocale, slug) {
+  const file = slug === "index" ? "" : `${slug}.html`;
+  return targetLocale === "tr" ? `/${file}` : `/${targetLocale}/${file}`;
+}
 /* Bayraklar — 24x16 inline SVG */
 const FLAG = {
   tr: `<svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#e30a17"/><circle cx="9.4" cy="8" r="4" fill="#fff"/><circle cx="10.4" cy="8" r="3.2" fill="#e30a17"/><path fill="#fff" d="m14.2 8 2.6.85-1.6-2.2v2.7l1.6-2.2z"/></svg>`,
@@ -61,7 +74,7 @@ function langSwitcher(pageSlug) {
     const active = loc.code === localeCode ? ' class="active" aria-current="true"' : "";
     return `<a href="${href}" hreflang="${loc.htmlLang}" lang="${loc.htmlLang}" data-oz-lang="${loc.code}"${active}>${FLAG[loc.code]}<span>${loc.name}</span></a>`;
   }).join("\n          ");
-  return `<button type="button" class="lang-toggle" aria-haspopup="true" aria-expanded="false" aria-label="${esc(t("lang.switch"))}">
+  return `<button type="button" class="lang-toggle" aria-haspopup="true" aria-expanded="false" aria-label="${escAttr(t("lang.switch"))}">
           ${FLAG[triggerFlagCode]}<span class="lang-code">${current.label}</span>
           <svg class="lang-caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
         </button>
@@ -155,7 +168,7 @@ function refCard(mode, name) {
   const file = ["svg", "png", "webp", "jpg"].map((ext) => `${slug}.${ext}`).find((f) => refLogoFiles.includes(f));
   // Logolar eski siteden alınıp tek tip 400x200 (2:1) beyaz zemine oturtuldu
   const inner = file
-    ? `<img src="${asset(mode, `assets/media/refs/${file}`)}" alt="${esc(name)}" width="400" height="200" loading="lazy" />`
+    ? `<img src="${asset(mode, `assets/media/refs/${file}`)}" alt="${escAttr(name)}" width="400" height="200" loading="lazy" />`
     : `<span class="ref-name">${esc(name)}</span>`;
   return `<li class="ref-card${file ? " ref-card--logo" : ""}">${inner}</li>`;
 }
@@ -174,7 +187,7 @@ const CHEVRON = '<svg class="chev" viewBox="0 0 6 10" aria-hidden="true"><path d
 function productsDrawer(mode) {
   const productsLabel = nav.find((n) => n.href === "urunler")?.label || t("nav.products");
   const back = (label) =>
-    `<button type="button" class="nav-back" aria-label="${esc(t("nav.back"))}: ${esc(label)}">${CHEVRON}<span>${esc(label)}</span></button>`;
+    `<button type="button" class="nav-back" aria-label="${escAttr(t("nav.back"))}: ${escAttr(label)}">${CHEVRON}<span>${esc(label)}</span></button>`;
   // Tüm kategoriler basılır; ürünü olmayan kategori gizli kalır. Panelden ürün eklenip silinince
   // ozmaksan-live-content.js listeleri content/catalog.json'a göre build beklemeden günceller.
   const cats = categories.map((c) => ({ c, items: products.filter((p) => p.category === c.key) }));
@@ -224,7 +237,7 @@ function header(mode, active, pageSlug = active) {
       const a = `<a href="${link(mode, n.href)}"${n.href === active ? ' class="active"' : ""}>${esc(n.label)}</a>`;
       if (n.href !== "urunler") return a;
       return `<div class="nav-item has-drawer">
-        ${a}<button type="button" class="nav-drawer-toggle" aria-expanded="false" aria-controls="nav-drawer" aria-label="${esc(t("nav.productsMenu"))}">${CARET}</button>
+        ${a}<button type="button" class="nav-drawer-toggle" aria-expanded="false" aria-controls="nav-drawer" aria-label="${escAttr(t("nav.productsMenu"))}">${CARET}</button>
         ${productsDrawer(mode)}
       </div>`;
     })
@@ -232,19 +245,19 @@ function header(mode, active, pageSlug = active) {
   return `<header class="site-header" id="top">
     <div class="header-inner">
       <a href="${link(mode, "index")}" class="logo">
-        <img src="${asset(mode, "assets/media/logo-cropped.png")}" alt="${esc(company.brand)} — ${esc(company.slogan)}" width="213" height="44" />
+        <img src="${asset(mode, "assets/media/logo-cropped.png")}" alt="${escAttr(company.brand)} — ${escAttr(company.slogan)}" width="213" height="44" />
       </a>
-      <nav class="main-nav" id="main-nav" aria-label="${esc(t("aria.mainNav"))}">
+      <nav class="main-nav" id="main-nav" aria-label="${escAttr(t("aria.mainNav"))}">
         <div class="mnav-body">
         ${links}
         <a href="${link(mode, "iletisim")}" class="btn btn-primary mnav-cta">${esc(t("cta.quote"))} ${ICON.arrow}</a>
         </div>
       </nav>
-      <div class="lang-switcher" aria-label="${esc(t("lang.switch"))}">
+      <div class="lang-switcher" aria-label="${escAttr(t("lang.switch"))}">
         ${langSwitcher(pageSlug)}
       </div>
       <a href="${link(mode, "iletisim")}" class="btn btn-primary btn-sm">${esc(t("cta.quote"))}</a>
-      <button type="button" class="menu-toggle" aria-label="${esc(t("aria.menu"))}" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
+      <button type="button" class="menu-toggle" aria-label="${escAttr(t("aria.menu"))}" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
     </div>
   </header>
   <div class="nav-overlay" aria-hidden="true"></div>`;
@@ -266,7 +279,7 @@ function footer(mode) {
   return `<footer class="site-footer">
     <div class="container footer-grid">
       <div class="footer-brand">
-        <img src="${asset(mode, "assets/media/logo-cropped.png")}" alt="${esc(company.brand)}" width="190" height="40" />
+        <img src="${asset(mode, "assets/media/logo-cropped.png")}" alt="${escAttr(company.brand)}" width="190" height="40" />
         <p>${t("footer.blurb", { founded: company.founded })}</p>
         ${social}
       </div>
@@ -349,7 +362,7 @@ function newsCard(mode, n, featured = false) {
   return `<article class="news-card${featured ? " news-card-featured" : ""}" data-news-slug="${escAttr(n.slug)}">
         <a class="news-card-media" href="${link(mode, newsSlug(n))}">${img}</a>
         <div class="news-card-body">
-          <time class="news-date" datetime="${esc(n.date)}">${esc(n.dateLabel || formatNewsDate(n.date))}</time>
+          <time class="news-date" datetime="${escAttr(n.date)}">${esc(n.dateLabel || formatNewsDate(n.date))}</time>
           <h3><a href="${link(mode, newsSlug(n))}">${esc(n.title)}</a></h3>
           <p>${mdInline(n.excerpt)}</p>
           <a href="${link(mode, newsSlug(n))}" class="news-link">${esc(t("news.readMore"))} ${ICON.arrow}</a>
@@ -399,7 +412,7 @@ function homeMain(mode) {
           <p data-live-site="faq.${i}.a">${mdInline(f.a)}</p>
         </details>`).join("\n        ");
 
-  return `    <section class="hero" aria-label="${esc(t("aria.hero"))}">
+  return `    <section class="hero" aria-label="${escAttr(t("aria.hero"))}">
       <div class="hero-media">
         <video class="hero-video" autoplay muted loop playsinline webkit-playsinline
           preload="auto"
@@ -424,7 +437,7 @@ function homeMain(mode) {
     <section class="section about about-home">
       <div class="container about-grid">
         <div class="about-visual">
-          <div class="about-img-stack"><img src="${asset(mode, pageMedia?.homeAbout || "assets/media/home-factory.jpg")}" alt="${esc(t("alt.homeAbout", { brand: company.brand }))}" loading="lazy" /></div>
+          <div class="about-img-stack"><img src="${asset(mode, pageMedia?.homeAbout || "assets/media/home-factory.jpg")}" alt="${escAttr(t("alt.homeAbout", { brand: company.brand }))}" loading="lazy" /></div>
         </div>
         <div class="about-text">
           <span class="section-label">${esc(t("home.aboutLabel"))}</span>
@@ -470,14 +483,14 @@ function homeMain(mode) {
       <div class="container">
         ${sectionHead(t("home.references"), t("home.referencesTitle"), t("home.referencesDesc"))}
         <div class="ref-carousel" data-ref-carousel>
-          <ul class="ref-track" tabindex="0" aria-label="${esc(t("home.references"))}">
+          <ul class="ref-track" tabindex="0" aria-label="${escAttr(t("home.references"))}">
           ${refCards}
           </ul>
           <div class="ref-controls">
             <div class="ref-dots"></div>
             <div class="ref-arrows">
-              <button type="button" class="ref-arrow ref-prev" aria-label="${esc(t("aria.prev"))}">${ICON.arrow}</button>
-              <button type="button" class="ref-arrow ref-next" aria-label="${esc(t("aria.next"))}">${ICON.arrow}</button>
+              <button type="button" class="ref-arrow ref-prev" aria-label="${escAttr(t("aria.prev"))}">${ICON.arrow}</button>
+              <button type="button" class="ref-arrow ref-next" aria-label="${escAttr(t("aria.next"))}">${ICON.arrow}</button>
             </div>
           </div>
         </div>
@@ -509,7 +522,7 @@ function homeMain(mode) {
       <div class="container">
         ${sectionHead(t("home.export"), t("home.exportTitle", { count: exportCountries.length }), t("home.exportDesc"))}
         <div class="export-map-wrap">
-          <div id="export-map" class="export-map" role="img" aria-label="${esc(t("aria.exportMap", { brand: company.brand }))}">
+          <div id="export-map" class="export-map" role="img" aria-label="${escAttr(t("aria.exportMap", { brand: company.brand }))}">
             ${exportSvg}
           </div>
           <div class="export-map-legend">
@@ -567,18 +580,18 @@ function mediaGallery(mode, images, alt, extraClass = "") {
   const list = [...new Set(images.filter(Boolean))];
   if (!list.length) return "";
   if (list.length === 1) {
-    return `<img src="${asset(mode, list[0])}" alt="${esc(alt)}" />`;
+    return `<img src="${asset(mode, list[0])}" alt="${escAttr(alt)}" />`;
   }
   const slides = list
-    .map((img, i) => `<div class="gallery-slide"><img src="${asset(mode, img)}" alt="${esc(alt)} — ${i + 1}"${i ? ' loading="lazy"' : ""} /></div>`)
+    .map((img, i) => `<div class="gallery-slide"><img src="${asset(mode, img)}" alt="${escAttr(alt)} — ${i + 1}"${i ? ' loading="lazy"' : ""} /></div>`)
     .join("\n            ");
   const dots = list.map((_, i) => `<button type="button" class="gallery-dot${i ? "" : " active"}" data-index="${i}" aria-label="${i + 1}"></button>`).join("");
   return `<div class="media-gallery ${extraClass}" data-gallery>
           <div class="gallery-track">
             ${slides}
           </div>
-          <button type="button" class="gallery-arrow gallery-prev" aria-label="${esc(t("aria.prev"))}">${ICON.arrow}</button>
-          <button type="button" class="gallery-arrow gallery-next" aria-label="${esc(t("aria.next"))}">${ICON.arrow}</button>
+          <button type="button" class="gallery-arrow gallery-prev" aria-label="${escAttr(t("aria.prev"))}">${ICON.arrow}</button>
+          <button type="button" class="gallery-arrow gallery-next" aria-label="${escAttr(t("aria.next"))}">${ICON.arrow}</button>
           <div class="gallery-dots">${dots}</div>
         </div>`;
 }
@@ -624,7 +637,7 @@ function productMain(mode, p) {
         <div class="product-hero-info">
           <h1 data-live="name">${esc(p.name)}</h1>
           <p class="product-tagline" data-live="tagline">${esc(p.tagline)}</p>
-          <dl class="quick-specs" data-live="quickSpecs" data-series-label="${esc(t("spec.series"))}">${quick}</dl>
+          <dl class="quick-specs" data-live="quickSpecs" data-series-label="${escAttr(t("spec.series"))}">${quick}</dl>
           <div class="product-hero-actions" data-pdf="${escAttr(p.pdf || "")}">
             <a href="${link(mode, "iletisim")}" class="btn btn-primary btn-lg">${esc(t("cta.quote"))} ${ICON.arrow}</a>
             ${p.pdf ? `<a href="${escAttr(asset(mode, p.pdf))}" target="_blank" rel="noopener" class="btn btn-outline btn-lg btn-doc" data-live="pdf">${ICON.doc} ${esc(t("product.catalogDownload"))}</a>` : ""}
@@ -676,7 +689,7 @@ function kurumsalMain(mode) {
     .map((h, i) => `<li class="timeline-item">
             <span class="timeline-year">${esc(h.year)}</span>
             <div class="timeline-body">
-              ${h.image ? `<img class="timeline-img" src="${asset(mode, h.image)}" alt="${esc(`${company.brand} ${h.year}`)}" loading="lazy" />` : ""}
+              ${h.image ? `<img class="timeline-img" src="${asset(mode, h.image)}" alt="${escAttr(`${company.brand} ${h.year}`)}" loading="lazy" />` : ""}
               <h3 data-live-site="history.${i}.title">${esc(h.title)}</h3>
               <p data-live-site="history.${i}.text">${mdInline(h.text)}</p>
             </div>
@@ -698,7 +711,7 @@ function kurumsalMain(mode) {
     <section class="section about">
       <div class="container about-grid">
         <div class="about-visual">
-          <div class="about-img-stack"><img src="${asset(mode, pageMedia?.corporateAbout || "assets/media/factory-2026.jpg")}" alt="${esc(t("page.factoryAlt"))}" loading="lazy" /></div>
+          <div class="about-img-stack"><img src="${asset(mode, pageMedia?.corporateAbout || "assets/media/factory-2026.jpg")}" alt="${escAttr(t("page.factoryAlt"))}" loading="lazy" /></div>
         </div>
         <div class="about-text">
           <span class="section-label">${esc(t("home.aboutLabel"))}</span>
@@ -817,7 +830,7 @@ function sertifikalarMain(mode) {
   return `    ${pageHero(mode, t("nav.certs"), t("page.certsTitle"), t("page.certsDesc"), "factory-hall.jpg", "heroCerts")}
     <section class="section">
       <div class="container">
-        <figure class="certs-banner"><img src="${asset(mode, "assets/media/certs-banner.jpg")}" alt="${esc(t("alt.certsBanner", { brand: company.brand }))}" loading="lazy" /></figure>
+        <figure class="certs-banner"><img src="${asset(mode, "assets/media/certs-banner.jpg")}" alt="${escAttr(t("alt.certsBanner", { brand: company.brand }))}" loading="lazy" /></figure>
         <p class="lead">${esc(t("page.certsLead"))}</p>
         <div class="cert-groups">
         ${grid}
@@ -871,10 +884,10 @@ function iletisimMain(mode) {
             <a href="${escAttr(s.youtube)}" data-live-co="social.youtube" target="_blank" rel="noopener" aria-label="YouTube">${ICON.youtube}</a>
           </div>
         </div>
-        <form class="contact-form" name="teklif" method="POST" data-form-email="${esc(company.email)}" action="${link(mode, "iletisim")}">
+        <form class="contact-form" name="teklif" method="POST" data-form-email="${escAttr(company.email)}" action="${link(mode, "iletisim")}">
           <input type="hidden" name="locale" value="${localeCode}" />
           <p class="contact-form-honeypot" hidden aria-hidden="true">
-            <label>Bot: <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
+            <label>Bot: <input name="_honey" tabindex="-1" autocomplete="off" /></label>
           </p>
           <span hidden data-contact-msg="success">${esc(t("contact.success"))}</span>
           <span hidden data-contact-msg="error">${esc(t("contact.error"))}</span>
@@ -882,20 +895,20 @@ function iletisimMain(mode) {
           <div class="contact-form-status" hidden role="status" aria-live="polite"></div>
           <h3>${esc(t("contact.form"))}</h3>
           <div class="form-row">
-            <label>${esc(t("contact.name"))}<input type="text" name="name" required placeholder="${esc(t("contact.namePh"))}" autocomplete="name" /></label>
-            <label>${esc(t("contact.company"))}<input type="text" name="company" placeholder="${esc(t("contact.companyPh"))}" autocomplete="organization" /></label>
+            <label>${esc(t("contact.name"))}<input type="text" name="name" required placeholder="${escAttr(t("contact.namePh"))}" autocomplete="name" /></label>
+            <label>${esc(t("contact.company"))}<input type="text" name="company" placeholder="${escAttr(t("contact.companyPh"))}" autocomplete="organization" /></label>
           </div>
           <div class="form-row">
-            <label>${esc(t("contact.phone"))}<input type="tel" name="phone" required placeholder="${esc(t("contact.phonePh"))}" autocomplete="tel" /></label>
-            <label>${esc(t("contact.email"))}<input type="email" name="email" required placeholder="${esc(t("contact.emailPh"))}" autocomplete="email" /></label>
+            <label>${esc(t("contact.phone"))}<input type="tel" name="phone" required placeholder="${escAttr(t("contact.phonePh"))}" autocomplete="tel" /></label>
+            <label>${esc(t("contact.email"))}<input type="email" name="email" required placeholder="${escAttr(t("contact.emailPh"))}" autocomplete="email" /></label>
           </div>
-          <label>${esc(t("contact.subject"))}<input type="text" name="subject" placeholder="${esc(t("contact.subjectPh"))}" /></label>
-          <label>${esc(t("contact.message"))}<textarea name="message" rows="4" placeholder="${esc(t("contact.messagePh"))}"></textarea></label>
+          <label>${esc(t("contact.subject"))}<input type="text" name="subject" placeholder="${escAttr(t("contact.subjectPh"))}" /></label>
+          <label>${esc(t("contact.message"))}<textarea name="message" rows="4" placeholder="${escAttr(t("contact.messagePh"))}"></textarea></label>
           <button type="submit" class="btn btn-primary btn-lg btn-full">${esc(t("cta.sendQuote"))} ${ICON.arrow}</button>
         </form>
       </div>
       <div class="container map-wrap">
-        <iframe title="${esc(t("contact.mapTitle"))}" src="https://www.google.com/maps?q=${encodeURIComponent("ÖZMAKSAN 4. Organize Sanayi Bölgesi Başpınar Gaziantep")}&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        <iframe title="${escAttr(t("contact.mapTitle"))}" src="https://www.google.com/maps?q=${encodeURIComponent("ÖZMAKSAN 4. Organize Sanayi Bölgesi Başpınar Gaziantep")}&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
       </div>
     </section>`;
 }
@@ -953,7 +966,7 @@ function ctaBand(mode) {
 }
 
 /* ---------- static HTML doc wrapper ---------- */
-function staticDoc({ title, description, active, main, pageSlug = active, extraHead = "" }) {
+function staticDoc({ title, description, active, main, pageSlug = active, extraHead = "", image = "", ogType = "website" }) {
   const cssHref = relRoot ? `${relRoot}/ozmaksan-corporate.css` : "ozmaksan-corporate.css";
   const animHref = relRoot ? `${relRoot}/ozmaksan-animations.js` : "ozmaksan-animations.js";
   const mapHref = relRoot ? `${relRoot}/ozmaksan-export-map.js` : "ozmaksan-export-map.js";
@@ -964,10 +977,21 @@ function staticDoc({ title, description, active, main, pageSlug = active, extraH
     pageSlug === "iletisim"
       ? `<script src="${relRoot ? `${relRoot}/ozmaksan-contact-form.js` : "ozmaksan-contact-form.js"}"></script>`
       : "";
-  const hreflangs = LOCALES.map((loc) => {
-    const href = langHref(loc.code, pageSlug);
-    return `<link rel="alternate" hreflang="${loc.htmlLang}" href="/${href.replace(/^\.\.\//, "").replace(/^index\.html$/, "")}" />`;
-  }).join("\n  ");
+  // Arama motoru + paylaşım önizlemesi (WhatsApp, LinkedIn…). 404 sayfasında yok (noindex).
+  const selfUrl = SITE_URL + sitePath(localeCode, pageSlug);
+  const seoHead = pageSlug === "404" ? "" : [
+    `<link rel="canonical" href="${selfUrl}" />`,
+    ...LOCALES.map((loc) => `<link rel="alternate" hreflang="${loc.htmlLang}" href="${SITE_URL}${sitePath(loc.code, pageSlug)}" />`),
+    `<link rel="alternate" hreflang="x-default" href="${SITE_URL}${sitePath("tr", pageSlug)}" />`,
+    `<meta property="og:type" content="${ogType}" />`,
+    `<meta property="og:site_name" content="${escAttr(company.brand)}" />`,
+    `<meta property="og:title" content="${escAttr(title)}" />`,
+    `<meta property="og:description" content="${escAttr(description)}" />`,
+    `<meta property="og:url" content="${selfUrl}" />`,
+    `<meta property="og:image" content="${escAttr(absUrl(image || "assets/media/hero-poster.jpg"))}" />`,
+    `<meta property="og:locale" content="${OG_LOCALE[localeCode] || "tr_TR"}" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
+  ].join("\n  ");
   return `<!DOCTYPE html>
 <html lang="${locale.htmlLang}" dir="${locale.dir}">
 <head>
@@ -975,8 +999,11 @@ function staticDoc({ title, description, active, main, pageSlug = active, extraH
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   ${extraHead}
   <title>${esc(title)}</title>
-  <meta name="description" content="${esc(description)}" />
-  ${hreflangs}
+  <meta name="description" content="${escAttr(description)}" />
+  ${seoHead}
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/media/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet" />
@@ -1027,6 +1054,7 @@ for (const p of products) {
     active: "urunler",
     main: productMain("static", p),
     pageSlug: productSlug(p),
+    image: p.image,
   });
   fs.writeFileSync(path.join(outRoot, `${productSlug(p)}.html`), html);
 }
@@ -1037,6 +1065,8 @@ for (const n of news) {
     active: "haberler",
     main: newsDetailMain("static", n),
     pageSlug: newsSlug(n),
+    image: n.image,
+    ogType: "article",
   });
   fs.writeFileSync(path.join(outRoot, `${newsSlug(n)}.html`), html);
 }
