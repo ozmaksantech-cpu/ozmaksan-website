@@ -1,5 +1,5 @@
 # ÖZMAKSAN — İçerik Paneli (Decap CMS)
-# CMS_BUILD: 2026-12-10-cloudflare
+# CMS_BUILD: 2026-12-10-kategori-adresleri
 # Yayınla = GitHub'a kayıt (ücretsiz). Ürün/haber değişikliği sitede hemen görünür (ozmaksan-live-content.js);
 # tüm sayfalar son kayıttan birkaç dakika sonra tek seferde yeniden kurulur (.github/workflows/catalog.yml).
 
@@ -44,12 +44,13 @@ collections:
     summary: "{{name}}"
     fields:
       - { label: Ürün adı, name: name, widget: string }
-      - { label: Slug, name: slug, widget: string, required: false, hint: "Boş bırakılırsa otomatik üretilir" }
+      - { label: "Sayfa adresi (slug)", name: slug, widget: string, required: false, hint: "Sitedeki adres: ozmaksan.com.tr/bu-alan — ör. steamax-buhar-kazanlari (marka + kategori). Boş bırakılırsa ürün adından üretilir. Yayındaki bir ürünün adresi değişirse eski bağlantı açılmaz." }
       - { label: Kısa açıklama, name: tagline, widget: string, required: false }
       - label: Kategori
         name: category
         widget: select
         required: false
+        hint: "Ürün bu kategorinin sayfasında listelenir (ör. ozmaksan.com.tr/buhar-kazanlari)."
         options:
           - { label: Buhar kazanları, value: buhar }
           - { label: Kızgın su kazanları, value: kizginsu }
@@ -310,7 +311,7 @@ collections:
             widget: list
             required: false
             collapsed: true
-            field: { label: Ürün slug, name: product, widget: string }
+            field: { label: "Ürün adresi (slug)", name: product, widget: string, hint: "Ürünün 'Sayfa adresi (slug)' alanı, ör. steamax-buhar-kazanlari" }
           - label: Referans PDF
             name: referencesFile
             widget: file

@@ -33,14 +33,17 @@ export const nav = [
   { label: "İletişim", href: "iletisim" },
 ];
 
+/* Ürün kategorileri. slug = kategori sayfasının adresi (ozmaksan.com.tr/buhar-kazanlari, /en/buhar-kazanlari).
+   Ürünler bu sayfalarda listelenir; ürün adresi de kökte: /steamax-buhar-kazanlari.
+   Yayındaki bir kategorinin slug'ı değişirse _redirects'e eski → yeni 301 kuralı ekleyin. */
 export const categories = [
-  { key: "buhar", label: "Buhar Kazanları", desc: "Skoç tip, karşı basınçlı, katı yakıtlı ve ön ocaklı buhar kazanları ile mobil buhar kazan daireleri." },
-  { key: "kizginsu", label: "Kızgın Su Kazanları", desc: "Skoç tip ve endüstriyel kızgın su kazanları." },
-  { key: "sicaksu", label: "Sıcak Su Kazanları", desc: "Katı yakıtlı ve sıvı/gaz yakıtlı sıcak su kazanları; yoğuşmalı ve elektrikli modeller dahil." },
-  { key: "kizginyag", label: "Kızgın Yağ Kazanları", desc: "Sıvı/gaz yakıtlı ve katı yakıtlı kızgın yağ kazanları." },
-  { key: "enerji", label: "Enerji Geri Kazanım Sistemleri", desc: "Biyokütle, atık ısı kazanları, ekonomizerler ve reküperatörler." },
-  { key: "yardimci", label: "Kazan Yardımcı Sistemleri", desc: "Kondens tankları, degazörler, kızgın yağ rezerv tankları, flaş buhar tankları, baca ve baca gazı arıtma sistemleri, kazan otomasyonu." },
-  { key: "tank", label: "Endüstriyel Tanklar, Reaktörler ve Basınçlı Kaplar", desc: "Endüstriyel depolama tankları, basınçlı kaplar ve proses ekipmanları, reaktörler ve proses tankları." },
+  { key: "buhar", slug: "buhar-kazanlari", label: "Buhar Kazanları", desc: "Skoç tip, karşı basınçlı, katı yakıtlı ve ön ocaklı buhar kazanları ile mobil buhar kazan daireleri." },
+  { key: "kizginsu", slug: "kizgin-su-kazanlari", label: "Kızgın Su Kazanları", desc: "Skoç tip ve endüstriyel kızgın su kazanları." },
+  { key: "sicaksu", slug: "sicak-su-kazanlari", label: "Sıcak Su Kazanları", desc: "Katı yakıtlı ve sıvı/gaz yakıtlı sıcak su kazanları; yoğuşmalı ve elektrikli modeller dahil." },
+  { key: "kizginyag", slug: "kizgin-yag-kazanlari", label: "Kızgın Yağ Kazanları", desc: "Sıvı/gaz yakıtlı ve katı yakıtlı kızgın yağ kazanları." },
+  { key: "enerji", slug: "enerji-geri-kazanim-sistemleri", label: "Enerji Geri Kazanım Sistemleri", desc: "Biyokütle, atık ısı kazanları, ekonomizerler ve reküperatörler." },
+  { key: "yardimci", slug: "kazan-yardimci-sistemleri", label: "Kazan Yardımcı Sistemleri", desc: "Kondens tankları, degazörler, kızgın yağ rezerv tankları, flaş buhar tankları, baca ve baca gazı arıtma sistemleri, kazan otomasyonu." },
+  { key: "tank", slug: "endustriyel-tanklar-reaktorler-ve-basincli-kaplar", label: "Endüstriyel Tanklar, Reaktörler ve Basınçlı Kaplar", desc: "Endüstriyel depolama tankları, basınçlı kaplar ve proses ekipmanları, reaktörler ve proses tankları." },
 ];
 
 export const products = [

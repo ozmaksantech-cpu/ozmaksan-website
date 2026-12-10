@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-10T08:28:40.538Z",
+  "updatedAt": "2026-12-10T08:50:41.149Z",
   "company": {
     "address": "4. Organize Sanayi Bölgesi, 83404 Nolu Cadde No:10, Başpınar / Gaziantep / Türkiye",
     "phones": [
@@ -22,7 +22,7 @@
   },
   "products": [
     {
-      "slug": "bioatik-kazanlari",
+      "slug": "biyokutle-enerji-geri-kazanim-sistemleri",
       "file": "bioatik-kazanlari",
       "name": "BİYOKÜTLE ENERJİ GERİ KAZANIM SİSTEMLERİ",
       "tagline": "Biyokütle atıkları enerjiye dönüştüren, TÜBİTAK destekli enerji geri kazanım sistemi",
@@ -50,7 +50,7 @@
       "pdf": ""
     },
     {
-      "slug": "jumbomass",
+      "slug": "jumbomass-sicak-su-kazanlari",
       "file": "jumbomass",
       "name": "JUMBOmass KATI YAKITLI SICAK SU KAZANLARI",
       "tagline": "Elle yüklemeli katı yakıtlı, Skoç tipi üç geçişli sıcak su kazanı",
@@ -78,7 +78,7 @@
       "pdf": ""
     },
     {
-      "slug": "scotchsuper",
+      "slug": "scotchsuper-kizgin-su-kazanlari",
       "file": "scotchsuper",
       "name": "SCOTCHsuper KIZGIN SU KAZANLARI",
       "tagline": "Sıvı ve gaz yakıtlı Skoç tipi, üç geçişli, yüksek verimli kızgın su kazanı",
@@ -92,7 +92,7 @@
       "pdf": "assets/catalogs/scotchsuper.pdf"
     },
     {
-      "slug": "steamax-boiler",
+      "slug": "steamax-buhar-kazanlari",
       "file": "steamax",
       "name": "STEAMAX BUHAR KAZANLARI",
       "tagline": "Sıvı ve gaz yakıtlı Skoç tip yüksek basınçlı buhar kazanı",
@@ -106,7 +106,7 @@
       "pdf": "assets/catalogs/steamax.pdf"
     },
     {
-      "slug": "tempoil",
+      "slug": "tempoil-kizgin-yag-kazanlari",
       "file": "tempoil",
       "name": "TEMPOIL KIZGIN YAĞ KAZANLARI",
       "tagline": "Spiral borulu, sıvı ve gaz yakıtlı kızgın yağ kazanı (350°C'ye kadar)",
@@ -162,7 +162,7 @@
       "pdf": ""
     },
     {
-      "slug": "economass",
+      "slug": "economass-sicak-su-kazanlari",
       "file": "economass",
       "name": "ECONOmass KATI YAKITLI SICAK SU KAZANLARI",
       "tagline": "Elle yüklemeli, karşı basınçlı katı yakıtlı sıcak su kazanı",
@@ -176,7 +176,7 @@
       "pdf": "assets/catalogs/economass.pdf"
     },
     {
-      "slug": "oilmass",
+      "slug": "oilmass-kizgin-yag-kazanlari",
       "file": "oilmass",
       "name": "OILmass KATI YAKITLI KIZGIN YAĞ KAZANLARI",
       "tagline": "Stokerli otomatik yakıt beslemeli katı yakıtlı kızgın yağ kazanı",
@@ -190,7 +190,7 @@
       "pdf": "assets/catalogs/oilmass.pdf"
     },
     {
-      "slug": "steampack",
+      "slug": "steampack-buhar-kazanlari",
       "file": "steampack",
       "name": "STEAMpack BUHAR KAZANLARI",
       "tagline": "Sıvı ve gaz yakıtlı karşı basınçlı kompakt buhar kazanı",
@@ -204,7 +204,7 @@
       "pdf": "assets/catalogs/steampack.pdf"
     },
     {
-      "slug": "automass",
+      "slug": "automass-sicak-su-kazanlari",
       "file": "automass",
       "name": "AUTOmass KATI YAKITLI SICAK SU KAZANLARI",
       "tagline": "Otomatik yüklemeli katı yakıtlı sıcak su kazanı",
@@ -218,7 +218,7 @@
       "pdf": "assets/catalogs/automass.pdf"
     },
     {
-      "slug": "ekonomizer",
+      "slug": "ekonomizerler",
       "file": "ekonomizer",
       "name": "EKONOMİZERLER",
       "tagline": "Baca gazı ısı geri kazanım sistemleri",
@@ -232,7 +232,7 @@
       "pdf": ""
     },
     {
-      "slug": "reaktorler",
+      "slug": "endustriyel-reaktorler-ve-proses-tanklari",
       "file": "reaktorler",
       "name": "ENDÜSTRİYEL REAKTÖRLER VE PROSES TANKLARI",
       "tagline": "Endüstriyel Reaktörler · Karıştırıcılı Tanklar · Özel Proses Ekipmanları",
@@ -246,7 +246,7 @@
       "pdf": ""
     },
     {
-      "slug": "goldenmass",
+      "slug": "goldenmass-buhar-kazanlari",
       "file": "goldenmass",
       "name": "GOLDENmass BUHAR KAZANLARI",
       "tagline": "Stokerli otomatik yakıt beslemeli akuple ocaklı katı yakıtlı buhar kazanı",
@@ -274,7 +274,7 @@
       "pdf": ""
     },
     {
-      "slug": "akuple-sicak-su-kazani",
+      "slug": "akuple-sicak-su-kazanlari",
       "file": "akuple-sicak-su-kazani",
       "name": "AKUPLE KATI YAKITLI SICAK SU KAZANLARI",
       "tagline": "Otomatik stokerli yakıt beslemeli akuple katı yakıtlı sıcak su kazanı",
@@ -288,7 +288,7 @@
       "pdf": ""
     },
     {
-      "slug": "flas-buhar-tanki",
+      "slug": "flas-buhar-tanklari",
       "file": "flas-buhar-tanki",
       "name": "FLAŞ BUHAR TANKLARI",
       "tagline": "Kondens hattında oluşan flaş buharın ayrıştırılması ve geri kazanımı",
@@ -302,7 +302,7 @@
       "pdf": ""
     },
     {
-      "slug": "mobil-buhar-odalari",
+      "slug": "mobil-buhar-kazan-daireleri",
       "file": "mobil-buhar-odalari",
       "name": "MOBİL BUHAR KAZAN DAİRELERİ",
       "tagline": "Kullanıma hazır, taşınabilir konteyner tipi buhar kazan dairesi",
@@ -316,7 +316,7 @@
       "pdf": ""
     },
     {
-      "slug": "rekuperator",
+      "slug": "rekuperatorler",
       "file": "rekuperator",
       "name": "REKÜPERATÖRLER",
       "tagline": "Baca gazı ile yanma havası ön ısıtma sistemleri",
@@ -344,7 +344,7 @@
       "pdf": ""
     },
     {
-      "slug": "on-ocakli-buhar-sistemleri",
+      "slug": "on-ocakli-kati-yakitli-buhar-kazanlari",
       "file": "on-ocakli-buhar-sistemleri",
       "name": "ÖN OCAKLI KATI YAKITLI BUHAR KAZANLARI",
       "tagline": "Otomatik yakıt beslemeli ön ocaklı katı yakıtlı endüstriyel buhar kazanı",
@@ -358,7 +358,7 @@
       "pdf": ""
     },
     {
-      "slug": "scotchmax",
+      "slug": "scotchmax-sicak-su-kazanlari",
       "file": "scotchmax",
       "name": "SCOTCHmax SICAK SU KAZANLARI",
       "tagline": "Sıvı ve gaz yakıtlı Skoç tip, üç geçişli sıcak su kazanı",
@@ -372,7 +372,7 @@
       "pdf": "assets/catalogs/scotchmax-teknik-dokuman-2026-11.pdf"
     },
     {
-      "slug": "baca-gazi-aritma-sistemleri",
+      "slug": "baca-gazi-aritma-ve-partikul-tutma-sistemleri",
       "file": "baca-gazi-aritma-sistemleri",
       "name": "BACA GAZI ARITMA VE PARTİKÜL TUTMA SİSTEMLERİ",
       "tagline": "Siklon · Multisiklon · Sulu Filtre",
@@ -386,7 +386,7 @@
       "pdf": ""
     },
     {
-      "slug": "skoc-tipi-kati-yakitli-buhar-kazani",
+      "slug": "skoc-tip-kati-yakitli-buhar-kazanlari",
       "file": "skoc-tipi-kati-yakitli-buhar-kazani",
       "name": "SKOÇ TİP KATI YAKITLI BUHAR KAZANLARI",
       "tagline": "Stokerli otomatik yakıt beslemeli, skoç tip katı yakıtlı buhar kazanı",
@@ -400,7 +400,7 @@
       "pdf": ""
     },
     {
-      "slug": "trinity",
+      "slug": "trinity-sicak-su-kazanlari",
       "file": "trinity",
       "name": "TRINITY SICAK SU KAZANLARI",
       "tagline": "Sıvı ve gaz yakıtlı üç geçişli sıcak su kazanı",
@@ -414,7 +414,7 @@
       "pdf": "assets/catalogs/trinity.pdf"
     },
     {
-      "slug": "kazan-kontrol-otomasyon-sistemleri",
+      "slug": "kazan-kontrol-ve-otomasyon-sistemleri",
       "file": "kazan-kontrol-otomasyon-sistemleri",
       "name": "KAZAN KONTROL VE OTOMASYON SİSTEMLERİ",
       "tagline": "PLC Kontrollü · Dokunmatik HMI Ekranlı · Merkezi İzleme ve Yönetim",
@@ -428,7 +428,7 @@
       "pdf": ""
     },
     {
-      "slug": "maxidens",
+      "slug": "maxidens-sicak-su-kazanlari",
       "file": "maxidens",
       "name": "MAXIDENS YOĞUŞMALI SICAK SU KAZANLARI",
       "tagline": "Doğalgaz, LPG ve LNG yakıtlı yoğuşmalı sıcak su kazanı",
@@ -442,7 +442,7 @@
       "pdf": "assets/catalogs/maxidens.pdf"
     },
     {
-      "slug": "econox",
+      "slug": "econox-sicak-su-kazanlari",
       "file": "econox",
       "name": "ECONOX SICAK SU KAZANLARI",
       "tagline": "Sıvı ve gaz yakıtlı, ters alev dönüşlü karşı basınçlı sıcak su kazanı",
@@ -456,7 +456,7 @@
       "pdf": "assets/catalogs/econox.pdf"
     },
     {
-      "slug": "ehwb",
+      "slug": "ehwb-sicak-su-kazanlari",
       "file": "ehwb",
       "name": "EHWB ELEKTRİKLİ SICAK SU KAZANLARI",
       "tagline": "Daldırma tipi elektrikli rezistanslı, kabin tipi sıcak su kazanı",

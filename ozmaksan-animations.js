@@ -462,6 +462,15 @@
     });
   }
 
+  /* ── Kategori bağlantıları (telefonda tek satır, yana kayar): seçili kategori görünür olsun ── */
+  document.querySelectorAll(".cat-nav").forEach((nav) => {
+    const a = nav.querySelector('[aria-current="page"]');
+    if (!a || nav.scrollWidth <= nav.clientWidth) return;
+    const n = nav.getBoundingClientRect();
+    const r = a.getBoundingClientRect();
+    nav.scrollLeft += r.left + r.width / 2 - (n.left + n.width / 2);
+  });
+
   /* ── Smooth anchor offset for fixed header ── */
   document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
     anchor.addEventListener("click", (e) => {

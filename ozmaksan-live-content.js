@@ -7,7 +7,7 @@
  *  - menü, Ürünler/Haberler listeleri, ana sayfa: content/catalog.json'a göre yeni ürün/haber eklenir,
  *    silinen çıkar, sıra güncellenir;
  *  - panelden yeni eklenen ürün/haberin henüz HTML dosyası yoktur: sunucu 404.html'i gösterir, bu betik
- *    adresteki urun-/haber- adını katalogda bulup sayfayı şablondan kurar.
+ *    adresteki ürün (kökte tek parça: /yeni-urun) ya da haber (haber-…) adını katalogda bulup sayfayı şablondan kurar.
  * Yeni yüklenen görsel/PDF sonraki build'e kadar sitede olmadığından GitHub'dan (raw / jsDelivr) gösterilir.
  *
  * Dil desteği: sayfa /en /ru /ar altındaysa, GitHub'dan gelen (kaynağı
@@ -586,6 +586,19 @@
         var title = related.querySelector(".section-title");
         if (title && labels.cats && labels.cats[category]) title.textContent = labels.cats[category];
       }
+      // Üst sayfa bağlantısı (Ürünler › Buhar Kazanları): 404'te kurulan yeni ürün ya da panelde değişen kategori
+      var crumbCat = root.querySelector("[data-live='crumbCat']");
+      if (crumbCat && category !== null) {
+        var catLabel = labels.cats && labels.cats[category];
+        var catSlug = labels.catSlugs && labels.catSlugs[category];
+        crumbCat.hidden = !(catLabel && catSlug);
+        if (!crumbCat.hidden) {
+          crumbCat.textContent = catLabel;
+          crumbCat.setAttribute("href", catSlug);
+        }
+        var crumbSep = root.querySelector("[data-live='crumbCatSep']");
+        if (crumbSep) crumbSep.style.display = crumbCat.hidden ? "none" : "";
+      }
       return { name: name || data.name || "", category: category };
     });
   }
@@ -670,8 +683,8 @@
 
   /* ---- Katalog: menü ve listeler (yeni ürün/haber eklenir, silinen çıkar, sıra güncellenir) ---- */
 
-  // Uzantısız adresler (build.mjs link() ile aynı): urun-x, haber-y
-  var productHref = function (slug) { return "urun-" + slug; };
+  // Uzantısız adresler (build.mjs productSlug/newsSlug ile aynı): ürün kökte (steamax-buhar-kazanlari), haber-y
+  var productHref = function (slug) { return slug; };
   var newsHref = function (slug) { return "haber-" + slug; };
 
   // build.mjs productsInOrder ile aynı: kategori sırası → alt grup (ilk görünüş sırası) → "sıra" alanı
@@ -762,7 +775,8 @@
       items = cat.products;
       if (container.hasAttribute("data-category")) {
         var c = container.getAttribute("data-category");
-        items = items.filter(function (p) { return p.category === c; });
+        // Kategori sayfası ve benzer ürünler: build.mjs ile aynı sıra (alt grup → "sıra" alanı)
+        items = productsInOrder(items.filter(function (p) { return p.category === c; }), [c]);
       } else {
         items = productsInOrder(items, (container.getAttribute("data-cat-order") || "").split(",").filter(Boolean));
       }
@@ -785,7 +799,7 @@
       if (kind === "products") {
         var labelView = container.getAttribute("data-label-view");
         reconcile(container, items, "data-product-slug", function (p) { return productCardEl(p, labelView); });
-        // Ürünler sayfası: menüdeki "urunler#buhar" bağlantıları her kategorinin ilk kartına gider
+        // Ürünler sayfası: eski "urunler#buhar" bağlantıları her kategorinin ilk kartına gider
         if (container.hasAttribute("data-anchors")) {
           var keys = (container.getAttribute("data-cat-order") || "").split(",");
           var seen = {};
@@ -963,18 +977,21 @@
     );
   }
 
-  /* 404 sayfası: panelden yeni eklenmiş ürün/haber mi? (adresi build'de henüz üretilmedi) */
+  /* 404 sayfası: panelden yeni eklenmiş ürün/haber mi? (adresi build'de henüz üretilmedi)
+     Ürün adresi kökte tek parçadır (yeni-urun, en/yeni-urun); haber adresi haber-… */
   function resolveNotFound(box) {
     var done = function () { document.documentElement.classList.remove("oz-resolving"); };
-    var last = (location.pathname.split("/").filter(Boolean).pop() || "").replace(/\.html$/i, "");
+    var parts = location.pathname.split("/").filter(Boolean);
+    if (parts.length > 1 && /^(en|ru|ar)$/.test(parts[0])) parts.shift();
+    var last = parts.length === 1 ? parts[0].replace(/\.html$/i, "") : "";
     try { last = decodeURIComponent(last); } catch (e) {}
-    var m = last.match(/^(urun|haber)-(.+)$/);
-    if (!m) {
+    var m = last.match(/^haber-(.+)$/);
+    var kind = m ? "news" : /^[a-z0-9][a-z0-9-]*$/i.test(last) ? "product" : "";
+    if (!kind) {
       done();
       return Promise.resolve();
     }
-    var kind = m[1] === "urun" ? "product" : "news";
-    var slug = m[2];
+    var slug = m ? m[1] : last.toLowerCase();
     return getCatalog()
       .catch(function () { return {}; })
       .then(function (raw) {
@@ -1004,7 +1021,7 @@
     frag.querySelectorAll("[data-live-list]").forEach(function (el) { el.setAttribute("data-exclude", slug); });
     box.parentNode.replaceChild(frag, box);
     // Dil seçici ve üst menü bu sayfaya göre
-    var page = (kind === "product" ? "urun-" : "haber-") + slug;
+    var page = (kind === "product" ? "" : "haber-") + slug;
     document.querySelectorAll(".lang-menu a[href]").forEach(function (a) {
       a.setAttribute("href", a.getAttribute("href").replace(/404(\.html)?$/, page));
     });

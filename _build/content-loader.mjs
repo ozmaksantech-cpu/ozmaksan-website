@@ -115,7 +115,7 @@ function normalizeProduct(p) {
 
   // Adres: slug alanı, boşsa addan üretilir (write-catalog.mjs ile aynı kural → canlı katalog aynı adresi bulur)
   out.slug = productSlugOf(out, out.file);
-  // content/products/<file>.json — slug dosya adından farklı olabilir (ör. steamax.json → urun-steamax-boiler)
+  // content/products/<file>.json — slug dosya adından farklı olabilir (ör. steamax.json → /steamax-buhar-kazanlari)
   out.file = out.file || out.slug;
 
   // Eksik alanlara güvenli varsayılan

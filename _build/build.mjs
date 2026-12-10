@@ -82,8 +82,12 @@ function langSwitcher(pageSlug) {
           ${items}
         </div>`;
 }
-const productSlug = (p) => `urun-${p.slug}`;
+/* Adresler: ürün ve kategori sayfaları sitenin kökünde (steamax-buhar-kazanlari, buhar-kazanlari), haberler haber-….
+   Ürün slug'ı _build/slug.mjs'te üretilir (sabit sayfa ve kategori adlarıyla çakışmaz).
+   ozmaksan-live-content.js productHref/newsHref ile aynı kalmalı. */
+const productSlug = (p) => p.slug;
 const newsSlug = (n) => `haber-${n.slug}`;
+const categoryOf = (key) => categories.find((c) => c.key === key);
 
 const MONTH_NAMES = {
   tr: ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"],
@@ -203,7 +207,7 @@ function productsDrawer(mode) {
         .join("\n              ");
       return `<div class="nav-cat-panel" id="navcat-${c.key}" data-cat="${c.key}" role="group" aria-labelledby="navcat-${c.key}-btn"${items.length ? "" : " hidden"}>
               <div class="nav-layer-head">${back(productsLabel)}</div>
-              <a class="nav-cat-all" href="${link(mode, "urunler")}#${c.key}">${esc(c.label)} ${ICON.arrow}</a>
+              <a class="nav-cat-all" href="${link(mode, c.slug)}">${esc(c.label)} ${ICON.arrow}</a>
               ${groups}
             </div>`;
     })
@@ -271,7 +275,7 @@ function footer(mode) {
         <a href="${escAttr(s.youtube)}" data-live-co="social.youtube" target="_blank" rel="noopener" aria-label="YouTube">${ICON.youtube}</a>
       </div>`;
   const catLinks = categories
-    .map((c) => `<li><a href="${link(mode, "urunler")}#${c.key}">${esc(c.label)}</a></li>`)
+    .map((c) => `<li><a href="${link(mode, c.slug)}">${esc(c.label)}</a></li>`)
     .join("\n          ");
   const quick = nav.slice(1)
     .map((n) => `<li><a href="${link(mode, n.href)}">${esc(n.label)}</a></li>`)
@@ -319,7 +323,7 @@ ${main}
 }
 
 // Ürün kartı haber kartıyla aynı sade yapıda: görsel, seri kodu (haberdeki tarih yerinde), ad, kısa açıklama, İncele.
-// anchorId: Ürünler sayfasında her kategorinin ilk kartı menüdeki "urunler#buhar" bağlantılarının hedefidir.
+// anchorId: Ürünler sayfasında her kategorinin ilk kartı eski "urunler#buhar" bağlantılarının hedefidir (artık kategori sayfaları var).
 function productCard(mode, p, anchorId = "") {
   const href = link(mode, productSlug(p));
   return `<article class="news-card product-tile"${anchorId ? ` id="${escAttr(anchorId)}"` : ""} data-product-slug="${escAttr(p.slug)}">
@@ -391,9 +395,10 @@ function specTable(p) {
 function homeMain(mode) {
   const featuredSlugs = featuredProducts?.length
     ? featuredProducts
-    : ["steamax", "maxidens", "scotchsuper", "tempoil", "automass", "econox"];
+    : ["steamax-buhar-kazanlari", "maxidens-sicak-su-kazanlari", "scotchsuper-kizgin-su-kazanlari", "tempoil-kizgin-yag-kazanlari", "automass-sicak-su-kazanlari", "econox-sicak-su-kazanlari"];
+  // Panelde ürünün adresi (slug) ya da dosya adı yazılabilir
   const featured = featuredSlugs
-    .map((s) => products.find((p) => p.slug === s))
+    .map((s) => products.find((p) => p.slug === s) || products.find((p) => p.file === s))
     .filter(Boolean);
   const stats = statsHtml();
   // Ana sayfa Hakkımızda: kuruluş paragrafı (intro[0]) Kurumsal sayfada kalır; burada üretim/süreç/pazar paragrafları
@@ -554,7 +559,7 @@ function homeMain(mode) {
 
 /* ---------- page: urunler ---------- */
 function urunlerMain(mode) {
-  // Haberler sayfası gibi düz ızgara, kategori başlığı yok. Sıra: kategori → alt grup → ürün "sıra" alanı.
+  // Haberler sayfası gibi düz ızgara; üstte kategori sayfalarının bağlantıları. Sıra: kategori → alt grup → ürün "sıra" alanı.
   const ordered = productsInOrder();
   const anchored = new Set();
   const cards = ordered
@@ -567,8 +572,40 @@ function urunlerMain(mode) {
   return `    ${pageHero(mode, t("page.products"), t("page.productsTitle"), t("page.productsDesc"), "factory-production.jpg", "heroProducts")}
     <section class="section products-page-section">
       <div class="container">
+        ${categoryNav(mode, "")}
         <div class="news-grid news-grid-all" ${productListAttrs({ anchors: true })}>
         ${cards}
+        </div>
+      </div>
+    </section>
+    ${ctaBand(mode)}`;
+}
+
+/* Kategori bağlantıları (Ürünler ve kategori sayfalarının üstünde): Tüm Ürünler + her kategori.
+   Ürünü olmayan kategori gizli basılır. */
+function categoryNav(mode, activeKey) {
+  const item = (slug, label, active, hidden) =>
+    `<a href="${link(mode, slug)}"${active ? ' aria-current="page"' : ""}${hidden ? " hidden" : ""}>${esc(label)}</a>`;
+  const items = [
+    item("urunler", t("nav.allProducts"), !activeKey, false),
+    ...categories.map((c) => item(c.slug, c.label, c.key === activeKey, c.key !== activeKey && !products.some((p) => p.category === c.key))),
+  ].join("\n          ");
+  return `<nav class="cat-nav" aria-label="${escAttr(t("footer.productGroups"))}">
+          ${items}
+        </nav>`;
+}
+
+/* ---------- page: kategori (ör. /buhar-kazanlari) ----------
+   Kategorinin ürünleri listelenir; ürün sayfaları da kökte (ör. /steamax-buhar-kazanlari).
+   Panelden eklenen/silinen ürünü canlı içerik betiği bu listeye ekler/çıkarır (data-category). */
+function categoryMain(mode, c) {
+  const items = productsInOrder().filter((p) => p.category === c.key);
+  return `    ${pageHero(mode, t("page.products"), esc(c.label), c.desc, "factory-production.jpg", "heroProducts")}
+    <section class="section products-page-section">
+      <div class="container">
+        ${categoryNav(mode, c.key)}
+        <div class="news-grid news-grid-all" ${productListAttrs({ category: c.key })}>
+        ${items.map((p) => productCard(mode, p)).join("\n        ")}
         </div>
       </div>
     </section>
@@ -598,7 +635,7 @@ function mediaGallery(mode, images, alt, extraClass = "") {
 
 /* ---------- page: product detail ---------- */
 function productMain(mode, p) {
-  const related = products.filter((r) => r.category === p.category && r.slug !== p.slug).slice(0, 3);
+  const related = productsInOrder().filter((r) => r.category === p.category && r.slug !== p.slug).slice(0, 3);
   // Hızlı özellikler: ürün dokümanındaki tablo birebir (quickSpecs); seri/model kodu en üstte ve çevrilmez
   const seriesRow = p.series
     ? `<div class="qs-series"><dt>${esc(t("spec.series"))}</dt><dd>${esc(p.series)}</dd></div>`
@@ -626,11 +663,17 @@ function productMain(mode, p) {
     prev: t("aria.prev"), next: t("aria.next"), doc: t("product.catalogDownload"), features: t("product.features"),
     fuel: t("spec.fuel"), type: t("spec.type"), capacity: t("spec.capacity"), pressure: t("spec.pressure"), efficiency: t("spec.efficiency"),
     cats: Object.fromEntries(categories.map((c) => [c.key, c.label])),
+    catSlugs: Object.fromEntries(categories.map((c) => [c.key, c.slug])),
   };
   const intro = descBlocks(p.intro);
+  // Kategori sayfası ürünün üst sayfasıdır (Ana Sayfa › Ürünler › Buhar Kazanları › ürün). 404 şablonunda boş ve gizlidir;
+  // canlı içerik betiği ürünün kategorisine göre doldurur.
+  const cat = categoryOf(p.category);
+  const catSep = ICON.arrow.replace("<svg", `<svg data-live="crumbCatSep"${cat ? "" : ' style="display:none"'}`);
+  const crumbCat = `<a href="${link(mode, cat ? cat.slug : "urunler")}" data-live="crumbCat"${cat ? "" : " hidden"}>${esc(cat?.label || "")}</a> ${catSep} `;
 
   return `    <div data-live-product="${escAttr(p.file || p.slug)}" data-slug="${escAttr(p.slug)}" data-category="${escAttr(p.category || "")}" data-labels="${jsonAttr(labels)}">
-    <nav class="breadcrumb"><div class="container"><a href="${link(mode, "index")}">${esc(t("breadcrumb.home"))}</a> ${ICON.arrow} <a href="${link(mode, "urunler")}">${esc(t("breadcrumb.products"))}</a> ${ICON.arrow} <span data-live="crumb">${esc(p.name)}</span></div></nav>
+    <nav class="breadcrumb"><div class="container"><a href="${link(mode, "index")}">${esc(t("breadcrumb.home"))}</a> ${ICON.arrow} <a href="${link(mode, "urunler")}">${esc(t("breadcrumb.products"))}</a> ${ICON.arrow} ${crumbCat}<span data-live="crumb">${esc(p.name)}</span></div></nav>
     <section class="section product-hero-sec">
       <div class="container product-hero">
         <div class="product-hero-media">${mediaGallery(mode, [p.image, ...(p.images || [])], p.name)}</div>
@@ -915,7 +958,7 @@ function iletisimMain(mode) {
 
 /* ---------- page: 404 + panelden eklenen yeni ürün/haber ----------
    Panelden yeni ürün/haber eklenince build alınmaz (kredi harcanmaz); o adresin HTML dosyası henüz yoktur.
-   Sunucu (Cloudflare Pages / Netlify) bu durumda en yakın 404.html'i (dil klasöründekini) gösterir; ozmaksan-live-content.js adresteki urun-/haber- adını
+   Sunucu (Cloudflare Pages / Netlify) bu durumda en yakın 404.html'i (dil klasöründekini) gösterir; ozmaksan-live-content.js adresteki ürün (kökte tek parça) / haber- adını
    content/catalog.json'dan bulur, içeriği GitHub'dan çekip aşağıdaki şablonlarla sayfayı kurar. Bulamazsa 404 metni kalır.
    Sonraki kod yayınında (build) bu sayfalar normal statik sayfa olarak üretilir. */
 function notFoundMain(mode) {
@@ -1045,6 +1088,19 @@ for (const pg of pages) {
   const html = staticDoc({ title: pg.title, description: pg.description, active: pg.active, main: pg.main("static"), pageSlug: pg.slug });
   fs.writeFileSync(path.join(outRoot, `${pg.slug}.html`), html);
 }
+// Kategori sayfaları (ör. /buhar-kazanlari, /en/buhar-kazanlari); paylaşım görseli kategorinin ilk ürünü
+for (const c of categories) {
+  const first = productsInOrder().find((p) => p.category === c.key);
+  const html = staticDoc({
+    title: `${c.label} | ${company.brand}`,
+    description: c.desc,
+    active: "urunler",
+    main: categoryMain("static", c),
+    pageSlug: c.slug,
+    image: first?.image || "",
+  });
+  fs.writeFileSync(path.join(outRoot, `${c.slug}.html`), html);
+}
 for (const p of products) {
   const html = staticDoc({
     // Kategorisi seçilmemiş (panelde boş bırakılmış) ürün build'i durdurmasın
@@ -1071,7 +1127,7 @@ for (const n of news) {
   fs.writeFileSync(path.join(outRoot, `${newsSlug(n)}.html`), html);
 }
 // 404: her dil klasöründe (Cloudflare Pages en yakın 404.html'i kendisi seçer; Netlify: netlify.toml /en/* kuralları). <base>: sayfa hangi adreste
-// gösterilirse gösterilsin göreli bağlantılar doğru klasöre gider. urun-/haber- adreslerinde içerik kurulurken
+// gösterilirse gösterilsin göreli bağlantılar doğru klasöre gider. Ürün (kökte tek parça) / haber- adreslerinde içerik kurulurken
 // "bulunamadı" metni kısa süre gizli tutulur (oz-resolving; betik bitince ya da en geç 8 sn sonra kalkar).
 fs.writeFileSync(path.join(outRoot, "404.html"), staticDoc({
   title: `${t("notfound.title")} | ${company.brand}`,
@@ -1083,13 +1139,14 @@ fs.writeFileSync(path.join(outRoot, "404.html"), staticDoc({
   <meta name="robots" content="noindex" />
   <script>
     (function () {
-      var p = (location.pathname.split("/").filter(Boolean).pop() || "").replace(/[.]html$/, "");
-      if (!/^(urun|haber)-./.test(p)) return;
+      var parts = location.pathname.split("/").filter(Boolean);
+      if (parts.length > 1 && /^(${LOCALES.filter((l) => l.code !== "tr").map((l) => l.code).join("|")})$/.test(parts[0])) parts.shift();
+      if (parts.length !== 1 || !/^[a-z0-9][a-z0-9-]*([.]html)?$/i.test(parts[0])) return;
       var root = document.documentElement;
       root.classList.add("oz-resolving");
       setTimeout(function () { root.classList.remove("oz-resolving"); }, 8000);
     })();
   </script>`,
 }));
-console.log(`[${localeCode}] Static pages written:`, pages.length + products.length + news.length + 1);
+console.log(`[${localeCode}] Static pages written:`, pages.length + categories.length + products.length + news.length + 1);
 console.log(`[${localeCode}] Products:`, products.length, "| News:", news.length);
