@@ -22,13 +22,13 @@ console.log("Kaynak:", input);
 const args = [
   "-y", "-i", input,
   "-c:v", "libx264",
-  "-profile:v", "main",
+  "-profile:v", "high",
   "-level", "4.0",
   "-pix_fmt", "yuv420p",
-  "-preset", "medium",
-  "-crf", "28",
-  "-r", "30",
-  "-g", "60",
+  // Aralık 2026: 15,7 MB → 5,0 MB. Video üstünde %80–90 beyaz katman var; crf 36 farkı görünmez.
+  "-preset", "veryslow",
+  "-crf", "36",
+  "-r", "24",
   "-movflags", "+faststart",
   "-an",
   "-vf", "scale='min(1280,iw)':-2:flags=lanczos",
