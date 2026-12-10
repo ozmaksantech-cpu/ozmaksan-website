@@ -1,0 +1,64 @@
+# Cloudflare Pages kalıcı yönlendirmeleri (kaldırılan / birleştirilen sayfalar).
+# Kaynak: netlify.toml'daki 301 kuralları; yeni bir yönlendirme gerekirse ikisine de ekleyin.
+# DİKKAT: Cloudflare bu kuralları o adreste dosya OLSA BİLE uygular — yayında olan bir sayfanın adresini buraya yazmayın.
+# Sıra: statik kurallar önce, :lang içeren (dinamik) kurallar sonra. Sınır: 2000 statik + 100 dinamik kural.
+# Dil klasörlerindeki 404 sayfaları ve /admin/ için kural gerekmez (Cloudflare en yakın 404.html'i kendisi seçer).
+
+/urun-ekonomizer-rekuperatorler                                 /urun-ekonomizer                                                301
+/urun-enerji-geri-kazanim                                       /urunler                                                        301
+/urun-ekonomizer-rekuperatorler.html                            /urun-ekonomizer                                                301
+/urun-enerji-geri-kazanim.html                                  /urunler                                                        301
+/urun-degazor-ve-kondens-tanklari                               /urun-degazor-sistemleri                                        301
+/urun-degazor-ve-kondens-tanklari.html                          /urun-degazor-sistemleri                                        301
+/urun-akumulasyon-tanklari                                      /urun-basincli-kaplar-ve-proses-ekipmanlari                     301
+/urun-akumulasyon-tanklari.html                                 /urun-basincli-kaplar-ve-proses-ekipmanlari                     301
+/urun-seperator-tanklari                                        /urun-basincli-kaplar-ve-proses-ekipmanlari                     301
+/urun-seperator-tanklari.html                                   /urun-basincli-kaplar-ve-proses-ekipmanlari                     301
+/urun-kum-filtreleri                                            /urun-basincli-kaplar-ve-proses-ekipmanlari                     301
+/urun-kum-filtreleri.html                                       /urun-basincli-kaplar-ve-proses-ekipmanlari                     301
+/urun-n-pentan-depolama-tanklari                                /urun-endustriyel-depolama-tanklari                             301
+/urun-n-pentan-depolama-tanklari.html                           /urun-endustriyel-depolama-tanklari                             301
+/urun-butan-tanklari                                            /urun-endustriyel-depolama-tanklari                             301
+/urun-butan-tanklari.html                                       /urun-endustriyel-depolama-tanklari                             301
+/urun-klor-tanklari                                             /urun-endustriyel-depolama-tanklari                             301
+/urun-klor-tanklari.html                                        /urun-endustriyel-depolama-tanklari                             301
+/urun-izosiyonat-poliol-depolama-tanklari                       /urun-endustriyel-depolama-tanklari                             301
+/urun-izosiyonat-poliol-depolama-tanklari.html                  /urun-endustriyel-depolama-tanklari                             301
+/urun-yakit-depolama-tanklari                                   /urun-endustriyel-depolama-tanklari                             301
+/urun-yakit-depolama-tanklari.html                              /urun-endustriyel-depolama-tanklari                             301
+/urun-paslanmaz-tanklar                                         /urun-endustriyel-depolama-tanklari                             301
+/urun-paslanmaz-tanklar.html                                    /urun-endustriyel-depolama-tanklari                             301
+/urun-dik-depolama-tanklari                                     /urun-endustriyel-depolama-tanklari                             301
+/urun-dik-depolama-tanklari.html                                /urun-endustriyel-depolama-tanklari                             301
+/haber-elektrikli-kizgin-su-kazani-ehwb-avantajlari             /haber-elektrikli-sicak-su-kazani-ehwb-avantajlari              301
+/haber-elektrikli-kizgin-su-kazani-ehwb-avantajlari.html        /haber-elektrikli-sicak-su-kazani-ehwb-avantajlari              301
+
+# /en, /ru, /ar altındaki aynı sayfalar
+/:lang/urun-ekonomizer-rekuperatorler                           /:lang/urun-ekonomizer                                          301
+/:lang/urun-enerji-geri-kazanim                                 /:lang/urunler                                                  301
+/:lang/urun-ekonomizer-rekuperatorler.html                      /:lang/urun-ekonomizer                                          301
+/:lang/urun-enerji-geri-kazanim.html                            /:lang/urunler                                                  301
+/:lang/urun-degazor-ve-kondens-tanklari                         /:lang/urun-degazor-sistemleri                                  301
+/:lang/urun-degazor-ve-kondens-tanklari.html                    /:lang/urun-degazor-sistemleri                                  301
+/:lang/urun-akumulasyon-tanklari                                /:lang/urun-basincli-kaplar-ve-proses-ekipmanlari               301
+/:lang/urun-akumulasyon-tanklari.html                           /:lang/urun-basincli-kaplar-ve-proses-ekipmanlari               301
+/:lang/urun-seperator-tanklari                                  /:lang/urun-basincli-kaplar-ve-proses-ekipmanlari               301
+/:lang/urun-seperator-tanklari.html                             /:lang/urun-basincli-kaplar-ve-proses-ekipmanlari               301
+/:lang/urun-kum-filtreleri                                      /:lang/urun-basincli-kaplar-ve-proses-ekipmanlari               301
+/:lang/urun-kum-filtreleri.html                                 /:lang/urun-basincli-kaplar-ve-proses-ekipmanlari               301
+/:lang/urun-n-pentan-depolama-tanklari                          /:lang/urun-endustriyel-depolama-tanklari                       301
+/:lang/urun-n-pentan-depolama-tanklari.html                     /:lang/urun-endustriyel-depolama-tanklari                       301
+/:lang/urun-butan-tanklari                                      /:lang/urun-endustriyel-depolama-tanklari                       301
+/:lang/urun-butan-tanklari.html                                 /:lang/urun-endustriyel-depolama-tanklari                       301
+/:lang/urun-klor-tanklari                                       /:lang/urun-endustriyel-depolama-tanklari                       301
+/:lang/urun-klor-tanklari.html                                  /:lang/urun-endustriyel-depolama-tanklari                       301
+/:lang/urun-izosiyonat-poliol-depolama-tanklari                 /:lang/urun-endustriyel-depolama-tanklari                       301
+/:lang/urun-izosiyonat-poliol-depolama-tanklari.html            /:lang/urun-endustriyel-depolama-tanklari                       301
+/:lang/urun-yakit-depolama-tanklari                             /:lang/urun-endustriyel-depolama-tanklari                       301
+/:lang/urun-yakit-depolama-tanklari.html                        /:lang/urun-endustriyel-depolama-tanklari                       301
+/:lang/urun-paslanmaz-tanklar                                   /:lang/urun-endustriyel-depolama-tanklari                       301
+/:lang/urun-paslanmaz-tanklar.html                              /:lang/urun-endustriyel-depolama-tanklari                       301
+/:lang/urun-dik-depolama-tanklari                               /:lang/urun-endustriyel-depolama-tanklari                       301
+/:lang/urun-dik-depolama-tanklari.html                          /:lang/urun-endustriyel-depolama-tanklari                       301
+/:lang/haber-elektrikli-kizgin-su-kazani-ehwb-avantajlari       /:lang/haber-elektrikli-sicak-su-kazani-ehwb-avantajlari        301
+/:lang/haber-elektrikli-kizgin-su-kazani-ehwb-avantajlari.html  /:lang/haber-elektrikli-sicak-su-kazani-ehwb-avantajlari        301

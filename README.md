@@ -1,77 +1,55 @@
-# ÖZMAKSAN Web — Netlify + Decap CMS
+# ÖZMAKSAN Web — Cloudflare Pages + Decap CMS
 
-Kurumsal site. İçerik `content/` altındaki JSON dosyalarından üretilir; düzenleme paneli `/admin`.
+Kurumsal site:
+- İçerik `content/` altındaki JSON dosyalarından statik HTML olarak üretilir.
+- 4 dil: Türkçe kökte, İngilizce `/en/`, Rusça `/ru/`, Arapça `/ar/`.
+- Düzenleme paneli `/admin/` adresindedir (Decap CMS, GitHub ile giriş).
 
-WordPress **kullanılmaz**.
+Yayın ve panel akışı (ücretsiz): **[UCRETSIZ-SISTEM.md](UCRETSIZ-SISTEM.md)**
 
----
-
-## Hızlı başlangıç (yerel)
-
-```bash
-cd wordpress-site
-npm run build
-npm run serve
-# http://127.0.0.1:8790/index.html
-# http://127.0.0.1:8790/admin/  (local_backend için: npm run cms)
-```
-
-Yerel CMS düzenleme:
+## Yerel
 
 ```bash
-# terminal 1
-npm run cms
-# terminal 2
-npm run serve
-# admin → Login with Netlify Identity gerekmez; local proxy çalışır
+npm run build:cf     # katalog + 4 dil HTML + dist/ (Cloudflare yayın klasörü)
+npm run serve        # dist/ → http://127.0.0.1:8790
+npm run dev          # depo kökünü sunar (build-all sonrası)
+npm run cms          # Decap yerel sunucusu (admin → local_backend)
 ```
 
----
-
-## Yayınlama (Netlify)
-
-1. Bu klasörü GitHub reposuna push et (`main` branch)
-2. [netlify.com](https://netlify.com) → Import from Git → repo seç
-3. Build: `node _build/build.mjs` · Publish: `.` (netlify.toml otomatik)
-4. **Identity → Enable** → Registration: **Invite only**
-5. **Identity → Services → Git Gateway → Enable**
-6. **Invite users** → e-posta ile kendine davet gönder
-7. `https://SITEN.netlify.app/admin/` → giriş yap → içerik düzenle → **Publish**
-
-Detaylı adımlar: [`NETLIFY-KURULUM.md`](NETLIFY-KURULUM.md)
-
----
+`npm run serve` ve `npm run dev`, Cloudflare Pages'i taklit eder: uzantısız adresler, `_redirects`, `_headers`, en yakın `404.html`.
 
 ## İçerik yapısı
 
-| Yol | Ne | Decap |
+| Yol | Ne | Panel |
 |-----|-----|--------|
-| `content/site.json` | Firma, SSS, referanslar, sertifikalar | Site Ayarları |
-| `content/products/*.json` | Ürünler | Ürünler |
-| `content/news/*.json` | Haberler | Haberler |
-| `assets/products/` | Ürün görselleri | Media |
-| `assets/catalogs/` | PDF kataloglar | Media |
-| `assets/news/` | Haber görselleri | Media |
+| `content/site.json` | Firma, Hakkımızda, SSS, referanslar, sertifikalar, sektörler, tarihçe | 3 · Firma bilgileri |
+| `content/products/*.json` | Ürünler | 1 · Ürünler |
+| `content/news/*.json` | Haberler | 2 · Haberler |
+| `content/catalog.json`, `content/i18n/` | Ürün/haber listesi ve çeviri önbelleği (GitHub Action üretir) | — |
+| `assets/products/`, `assets/news/`, `assets/catalogs/`, `assets/uploads/` | Panelden yüklenen görsel ve PDF'ler | Medya |
+| `assets/media/refs/` | Referans logoları (`<referans-adı>.jpg/png/svg`) | — |
 
-Build komutu `content/` okuyup `*.html` üretir.
+## Kod
 
----
+| Dosya | Ne |
+|---|---|
+| `_build/build.mjs` | Sayfa şablonları (bir dil); `build-all.mjs` 4 dili + `sitemap.xml` / `robots.txt` üretir |
+| `_build/site-url.mjs` | Sitenin ana adresi (canonical, hreflang, sitemap) |
+| `_build/make-dist.mjs` | Cloudflare yayın klasörü `dist/` |
+| `_build/translate.mjs` | Çeviri önbelleği (GitHub Action'da çalışır) |
+| `ozmaksan-live-content.js` | Panel değişikliklerini build beklemeden sayfaya uygular |
+| `_redirects`, `_headers` | Cloudflare yönlendirme ve güvenlik başlıkları |
+| `cms-oauth/worker.js` | Panel girişi (GitHub OAuth, Cloudflare Worker) |
+| `.github/workflows/catalog.yml` | Katalog + çeviri + gecikmeli tek yayın |
+| `netlify.toml`, `_build/should-build.sh` | Eski Netlify ayarları (yedek) |
 
 ## Komutlar
 
 | Komut | Açıklama |
 |--------|---------|
-| `npm run build` | HTML üret |
-| `npm run serve` | Yerel önizleme |
+| `npm run build:cf` | Cloudflare build'i (yerelde de aynı) |
+| `npm run serve` / `npm run dev` | Yerel önizleme (`dist/` / depo kökü) |
+| `npm run translate` | Çeviri önbelleğini güncelle |
 | `npm run cms` | Decap local backend |
-| `npm run fetch:news` | ozmaksan.com.tr haberlerini yeniden çek |
-| `npm run fetch:products` | eski siteden ürün tamamla |
-
----
-
-## Notlar
-
-- `admin/config.yml` → panel alanları
-- `_build/build.mjs` → şablonlar
-- `_build/content-loader.mjs` → Decap JSON → site verisi
-- Eski WordPress zip/xml dosyaları `.gitignore` altında; Netlify’a gitmez
+| `npm run reencode:hero` | Ana sayfa videosunu yeniden sıkıştır (ffmpeg-static) |
+| `npm run fetch:news` / `npm run fetch:products` | Eski siteden içerik çek |

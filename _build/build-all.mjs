@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { LOCALES } from "./locales.mjs";
+import { SITE_URL } from "./site-url.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const buildScript = path.join(__dirname, "build.mjs");
@@ -25,9 +26,8 @@ function buildLocale(code) {
 await Promise.all(LOCALES.map((loc) => buildLocale(loc.code)));
 console.log("\nAll locales built.");
 
-// sitemap.xml + robots.txt — mutlak adresler (Netlify'da URL = sitenin ana adresi; özel alan adı bağlanınca o olur)
+// sitemap.xml + robots.txt — mutlak, uzantısız adresler (SITE_URL: _build/site-url.mjs)
 const ROOT = path.resolve(__dirname, "..");
-const SITE_URL = String(process.env.URL || "https://ozmaksan2.netlify.app").replace(/\/+$/, "");
 const urls = [];
 for (const loc of LOCALES) {
   const dir = loc.code === "tr" ? ROOT : path.join(ROOT, loc.code);
@@ -35,7 +35,7 @@ for (const loc of LOCALES) {
   const files = fs.readdirSync(dir)
     .filter((f) => f.endsWith(".html") && f !== "404.html")
     .sort((a, b) => (a === "index.html" ? -1 : b === "index.html" ? 1 : a.localeCompare(b)));
-  for (const f of files) urls.push(SITE_URL + prefix + (f === "index.html" ? "" : f));
+  for (const f of files) urls.push(SITE_URL + prefix + (f === "index.html" ? "" : f.replace(/\.html$/, "")));
 }
 fs.writeFileSync(
   path.join(ROOT, "sitemap.xml"),

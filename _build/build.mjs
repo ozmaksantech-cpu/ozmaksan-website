@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { loadLocalizedData } from "./i18n-loader.mjs";
 import { LOCALES, getLocale } from "./locales.mjs";
 import { escHtml, mdInline, mdBlocks, descBlocks, stripBullet } from "./markdown.mjs";
+import { SITE_URL } from "./site-url.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -15,9 +16,7 @@ const {
   references, faq, about, exportCountries, news, t, trText,
   featuredProducts, referencesFile, corporate, pageMedia, sectorGroups, certGroups, history, historyOutro,
 } = loadLocalizedData(localeCode);
-// Mutlak adresler (canonical, hreflang, paylaşım önizlemesi). Netlify build'inde URL = sitenin ana adresi
-// (özel alan adı bağlanınca otomatik olarak o olur); yerel build'de canlı Netlify adresi.
-const SITE_URL = String(process.env.URL || "https://ozmaksan2.netlify.app").replace(/\/+$/, "");
+// Mutlak adresler (canonical, hreflang, paylaşım önizlemesi): SITE_URL → _build/site-url.mjs
 const OG_LOCALE = { tr: "tr_TR", en: "en_US", ru: "ru_RU", ar: "ar_AR" };
 const absUrl = (p) => {
   const s = String(p || "");
@@ -41,20 +40,21 @@ const asset = (_mode, p) => {
   const clean = String(p || "").replace(/^\/+/, "");
   return relRoot ? `${relRoot}/${clean}` : clean;
 };
+/* Uzantısız adresler: /urunler, /en/kurumsal; ana sayfa klasör adresi: /, /en/.
+   Cloudflare Pages .html adresini uzantısız adrese yönlendirir (Netlify ikisini de sunar). */
 function link(_mode, slug) {
-  return slug === "index" ? "index.html" : `${slug}.html`;
+  return slug === "index" ? "./" : slug;
 }
 function langHref(targetLocale, slug) {
-  const file = slug === "index" ? "index.html" : `${slug}.html`;
-  if (targetLocale === "tr") return localeCode === "tr" ? file : `../${file}`;
-  if (localeCode === "tr") return `${targetLocale}/${file}`;
-  if (targetLocale === localeCode) return file;
+  const file = slug === "index" ? "" : slug;
+  if (targetLocale === localeCode) return file || "./";
   if (targetLocale === "tr") return `../${file}`;
+  if (localeCode === "tr") return `${targetLocale}/${file}`;
   return `../${targetLocale}/${file}`;
 }
-/** Site kökünden mutlak yol (canonical, hreflang); ana sayfalar klasör adresiyle: /, /en/ … */
+/** Site kökünden mutlak yol (canonical, hreflang, sitemap) */
 function sitePath(targetLocale, slug) {
-  const file = slug === "index" ? "" : `${slug}.html`;
+  const file = slug === "index" ? "" : slug;
   return targetLocale === "tr" ? `/${file}` : `/${targetLocale}/${file}`;
 }
 /* Bayraklar — 24x16 inline SVG */
@@ -415,7 +415,7 @@ function homeMain(mode) {
   return `    <section class="hero" aria-label="${escAttr(t("aria.hero"))}">
       <div class="hero-media">
         <video class="hero-video" autoplay muted loop playsinline webkit-playsinline
-          preload="auto"
+          preload="metadata"
           poster="${asset(mode, "assets/media/hero-poster.jpg")}">
           <source src="${asset(mode, "assets/media/hero-web-giris.mp4")}" type="video/mp4" />
         </video>
@@ -915,7 +915,7 @@ function iletisimMain(mode) {
 
 /* ---------- page: 404 + panelden eklenen yeni ürün/haber ----------
    Panelden yeni ürün/haber eklenince build alınmaz (kredi harcanmaz); o adresin HTML dosyası henüz yoktur.
-   Netlify bu durumda 404.html'i (dil klasöründekini) gösterir; ozmaksan-live-content.js adresteki urun-/haber- adını
+   Sunucu (Cloudflare Pages / Netlify) bu durumda en yakın 404.html'i (dil klasöründekini) gösterir; ozmaksan-live-content.js adresteki urun-/haber- adını
    content/catalog.json'dan bulur, içeriği GitHub'dan çekip aşağıdaki şablonlarla sayfayı kurar. Bulamazsa 404 metni kalır.
    Sonraki kod yayınında (build) bu sayfalar normal statik sayfa olarak üretilir. */
 function notFoundMain(mode) {
@@ -1070,7 +1070,7 @@ for (const n of news) {
   });
   fs.writeFileSync(path.join(outRoot, `${newsSlug(n)}.html`), html);
 }
-// 404: her dil klasöründe (netlify.toml'daki /en/* → /en/404.html kuralları). <base>: sayfa hangi adreste
+// 404: her dil klasöründe (Cloudflare Pages en yakın 404.html'i kendisi seçer; Netlify: netlify.toml /en/* kuralları). <base>: sayfa hangi adreste
 // gösterilirse gösterilsin göreli bağlantılar doğru klasöre gider. urun-/haber- adreslerinde içerik kurulurken
 // "bulunamadı" metni kısa süre gizli tutulur (oz-resolving; betik bitince ya da en geç 8 sn sonra kalkar).
 fs.writeFileSync(path.join(outRoot, "404.html"), staticDoc({

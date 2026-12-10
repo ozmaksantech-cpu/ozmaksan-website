@@ -1,72 +1,94 @@
-# Ücretsiz mimari — CMS ≠ Deploy
+# Ücretsiz yayın sistemi — Cloudflare Pages + Decap CMS
 
-## Sorun
-Eski sistemde her “Yayınla” Netlify’da **yeni deploy** açıyordu (~15 kredi). Bu yüzden kota bitiyordu.
+Site **Cloudflare Pages**'te yayınlanır: trafik ve bant genişliği sınırsız, ücretsiz; kredi sistemi yok.
+Panel (Decap CMS) değişiklikleri GitHub'a kaydeder; her kayıt ayrı bir build başlatmaz.
 
-## Yeni sistem
-| Ne | Nerede | Deploy? |
+## Akış
+
+| Panelde ne yapılırsa | Sitede ne zaman görünür | Nasıl |
 |---|---|---|
-| Metin / ürün / haber | GitHub `content/` | **Hayır** |
-| Fotoğraf / PDF | GitHub `assets/` | **Hayır** |
-| Site kodu (CSS, şablon) | GitHub + host build | Evet (nadiren) |
+| Ürün / haber ekle, sil, düzenle; görsel, PDF | Sayfa yenilenince hemen | `ozmaksan-live-content.js` içeriği GitHub'dan (raw / jsDelivr) okur; yeni sayfa `404.html` üzerinden kurulur |
+| Firma bilgileri, referanslar, tarihçe, SSS, sertifikalar, sektörler, sayfa görselleri | ~10 dk | GitHub Action son kayıttan 5 dk sonra **tek** Cloudflare build'i aldırır |
+| Google'ın gördüğü statik sayfalar (SEO) | ~10 dk | aynı build |
+| Site kodu (şablon, CSS, JS) | ~2 dk | `main`'e push → Cloudflare build |
 
-Ziyaretçi tarayıcısı içeriği **GitHub raw** üzerinden okur → Publish sonrası sayfa yenileyince metin/görsel güncellenir.
+Ayrıntı:
+- Panel commit'lerinin mesajı `[CF-Pages-Skip] … [skip netlify]` ile başlar/biter (`admin/config.yml` → `commit_messages`).
+  Cloudflare bu etiketi yalnızca mesajın **başında** tanır.
+- `.github/workflows/catalog.yml`:
+  - `catalog` işi `content/catalog.json` ve çeviri önbelleğini (`content/i18n/`) günceller; commit'i yine etiketlidir.
+  - `publish` işi `PUBLISH_DELAY_MIN` (5) dk bekler. Arada yeni kayıt gelirse iptal olur, sayaç baştan başlar.
+  - Son commit etiketliyse etiketsiz boş bir commit atar; Cloudflare bunu build eder. Art arda 20 kayıt = 1 build.
+  - Elle yayın: GitHub → Actions → *Content catalog, translations and site publish* → **Run workflow** (beklemeden build).
+- Cloudflare ücretsiz plan:
+  - ayda 500 build, aynı anda 1 build, build başına 20 dk;
+  - dağıtım başına 20 000 dosya, dosya başına en fazla 25 MB.
+  - `_build/make-dist.mjs` bu sınırları build sırasında kontrol eder.
 
----
+## Cloudflare Pages kurulumu (bir kez)
 
-## 1) Cloudflare Pages (önerilen ücretsiz host)
+1. dash.cloudflare.com → **Workers & Pages** → **Create** → **Pages** → **Connect to Git** → `ozmaksantech-cpu/ozmaksan-website`.
+2. Ayarlar:
+   - Project name: `ozmaksan`. Adres `https://ozmaksan.pages.dev` olur.
+   - Production branch: `main`
+   - Framework preset: `None`
+   - Build command: `npm run build:cf`
+   - Build output directory: `dist`
+   - Root directory: boş
+   - Environment variables: `SKIP_DEPENDENCY_INSTALL` = `1` (isteğe bağlı). Build npm paketlerine ihtiyaç duymaz; bu ayar build'i hızlandırır.
+3. **Save and Deploy**.
 
-1. [dash.cloudflare.com](https://dash.cloudflare.com) → Workers & Pages → Create → Pages → Connect Git  
-2. Repo: `ozmaksantech-cpu/ozmaksan-website`  
-3. Ayarlar:
-   - **Root directory:** `wordpress-site`
-   - **Build command:** `node _build/write-catalog.mjs && node _build/build-all.mjs`
-   - **Build output:** `.`
-   - **Build watch paths — Exclude:** `content/**`, `assets/products/**`, `assets/news/**`, `assets/catalogs/**`, `assets/uploads/**`
-4. Deploy → size `*.pages.dev` adresi verir  
-5. İsterseniz `ozmaksan.com.tr` DNS’ini Cloudflare’e bağlayın  
+Notlar:
+- Depo kökünde `wrangler.toml` **olmamalı**. Cloudflare onu ayar kaynağı sayar ve paneldeki ayarları kilitler.
+- Yayın klasörü `dist/` yalnızca herkese açık dosyaları içerir (`_build/make-dist.mjs`). Geliştirme dosyaları yayına çıkmaz.
+- Yönlendirmeler `_redirects` dosyasındadır. Cloudflare bu kuralları dosya olsa bile uygular, bu yüzden yayındaki bir sayfanın adresini oraya yazmayın.
+- Güvenlik başlıkları `_headers` dosyasındadır.
+- Adresler uzantısızdır: `/urunler`, `/en/kurumsal`. Cloudflare `.html` ile gelen adresi uzantısız adrese yönlendirir.
+- Dil klasörlerinde bulunamayan sayfalarda o dilin `404.html`'i gösterilir (en yakın `404.html`).
 
-Netlify’ı kapatabilirsiniz; kredi gerekmez.
+## Panel girişi (GitHub OAuth worker)
 
----
+`cms-oauth/worker.js` → Cloudflare Worker `ozmaksan-cms-auth`.
 
-## 2) CMS girişi (GitHub OAuth — bir kez)
+**Güvenlik özellikleri:**
+- Giriş anahtarı yalnızca `ALLOWED_ORIGINS` listesindeki site adreslerine gönderilir.
+- GitHub izni yalnızca `public_repo`.
+- `state` doğrulaması yapılır.
+- Yanıtlar önbelleğe alınmaz.
 
-Panel artık Netlify Identity kullanmıyor; GitHub ile giriş.
+**Kurulum veya güncelleme:**
+- Cloudflare → Workers & Pages → `ozmaksan-cms-auth` → **Edit code** → dosyayı yapıştır → **Deploy**.
+- Ya da komut satırından:
+  ```bash
+  cd cms-oauth && npx wrangler deploy
+  ```
+- Gerekli değişkenler: `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` (gizli).
+- İsteğe bağlı: `EXTRA_ORIGINS`, virgülle ayrılmış ek site adresleri.
+
+**GitHub tarafı:**
+- GitHub OAuth App → *Authorization callback URL*: `https://ozmaksan-cms-auth.<hesap>.workers.dev/callback`
+- Panele girecek GitHub hesapları depoya *collaborator* olarak eklenir. İki adımlı doğrulama (2FA) açık olmalı.
+
+## Alan adı (ozmaksan.com.tr)
+
+Alan adının DNS'i Cloudflare'de.
+
+1. Pages projesi → **Custom domains** → `www.ozmaksan.com.tr` ve `ozmaksan.com.tr` ekleyin.
+2. Alan adı aynı Cloudflare hesabındaysa kayıtlar otomatik eklenir. Başka hesaptaysa, o hesabın DNS'ine `CNAME` → `ozmaksan.pages.dev` (proxied) kaydı eklenir.
+3. `_build/site-url.mjs` → `PRODUCTION_URL` alan adına ayarlanır (ör. `https://www.ozmaksan.com.tr`). Bu adres canonical, hreflang, sitemap ve paylaşım önizlemesinde kullanılır.
+4. Alan adı `cms-oauth/worker.js` → `ALLOWED_ORIGINS` listesinde olmalı (www ve www'suz ikisi de listede).
+
+## Netlify (eski)
+
+Site Netlify'dan Cloudflare'e taşındı. `netlify.toml` ve `_build/should-build.sh` yedek olarak duruyor.
+Netlify'da **Stop builds** açık olmalı. Alan adı taşındıktan sonra Netlify sitesi silinebilir.
+
+## Yerel geliştirme
 
 ```bash
-cd cms-oauth
-npx wrangler login
-npx wrangler secret put GITHUB_CLIENT_ID
-npx wrangler secret put GITHUB_CLIENT_SECRET
-npx wrangler deploy
+npm run build:cf     # katalog + 4 dil HTML + dist/
+npm run serve        # dist/ → http://127.0.0.1:8790
+npm run cms          # Decap yerel sunucusu: /admin/ GitHub'sız çalışır (local_backend)
 ```
 
-GitHub → Settings → Developer settings → **OAuth App**:
-- Homepage: sitenizin adresi  
-- Callback: `https://ozmaksan-cms-auth.<HESAP>.workers.dev/callback`
-
-Deploy sonrası çıkan Worker URL’sini `wordpress-site/admin/config.yml` içindeki `base_url` alanına yazın, commit edin.
-
-Panel: `https://SITENIZ/admin/` → Login with GitHub → **Publish**
-
----
-
-## 3) Netlify’da kalırsanız
-
-`netlify.toml` içindeki `ignore` sayesinde **sadece içerik** değişince build **atlanır** (kredi yanmaz).  
-Kod değişince build çalışır.
-
-Site kredi yüzünden tamamen durduysa yine Cloudflare’e geçin.
-
----
-
-## Yerel CMS (geliştirme)
-
-```bash
-cd wordpress-site
-npx --yes decap-server
-# başka terminalde
-npm run serve
-# http://localhost:8790/admin/
-```
+`npm run serve`, Cloudflare'i taklit eder: uzantısız adresler, `_redirects`, `_headers`, en yakın `404.html`.

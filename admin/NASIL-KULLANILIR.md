@@ -1,6 +1,7 @@
 # Personel için — panel kullanımı
 
-Adres: **https://ozmaksan2.netlify.app/admin/**
+Adres: sitenin adresi + **/admin/** — ör. **https://ozmaksan.pages.dev/admin/**
+(alan adı bağlanınca **https://www.ozmaksan.com.tr/admin/**)
 
 ## Giriş
 1. **Login with GitHub** butonuna basın
@@ -19,7 +20,8 @@ Yetkiniz yoksa yöneticiden GitHub deposuna eklenmenizi isteyin.
    - **Hızlı özellikler**: ürün sayfasının üstündeki teknik tablo (Başlık + Değer)
    - **SEO** alanları ve **Ek fotoğraflar (galeri)**
 5. Sağ üst **Kaydet** → **Publish** / **Yayınla**
-6. Değişiklik yaklaşık **5 dakika** içinde sitede görünür: https://ozmaksan2.netlify.app/urunler.html
+6. Ürün ve haber değişiklikleri sayfa yenilenince **hemen** görünür (ör. sitenin **/urunler** sayfası).
+   Tüm sayfalar (Google'ın gördüğü hâli dahil) son kayıttan **~10 dakika** sonra otomatik yenilenir.
    İngilizce, Rusça ve Arapça çeviriler otomatik yapılır (birkaç dakika sürebilir).
 
 ## Haber eklemek
@@ -30,8 +32,10 @@ Yetkiniz yoksa yöneticiden GitHub deposuna eklenmenizi isteyin.
 
 ## Firma bilgileri
 Solda **3 · Firma bilgileri**: iletişim, Hakkımızda metni, SSS, tarihçe, sektörler, sertifika (standart) grupları ve sayfa görselleri.
+Bu bölümdeki bazı değişiklikler (referanslar, tarihçe, SSS, sertifikalar, sektörler) sitede **~10 dakika** sonra görünür.
 
 ## Dikkat
 - Kaydettikten sonra mutlaka **Publish** basın (yoksa site güncellenmez)
-- Yayınladıktan sonra değişikliği görmek için sayfayı birkaç dakika sonra yenileyin
+- Yayınladıktan sonra değişikliği görmek için sayfayı yenileyin; firma bilgileri için ~10 dakika bekleyin
+- Panel kayıtları ücretsizdir; istediğiniz kadar kayıt yapabilirsiniz
 - Ev Wi‑Fi'sinde site açılmazsa (ör. Türk Telekom "Güvenli İnternet" filtresi) **mobil veri** deneyin

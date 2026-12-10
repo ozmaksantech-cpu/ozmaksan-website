@@ -1,6 +1,7 @@
 # ÖZMAKSAN — İçerik Paneli (Decap CMS)
-# CMS_BUILD: 2026-07-27-free
-# İçerik Publish = sadece GitHub commit (site deploy YOK, kredi YOK)
+# CMS_BUILD: 2026-12-10-cloudflare
+# Yayınla = GitHub'a kayıt (ücretsiz). Ürün/haber değişikliği sitede hemen görünür (ozmaksan-live-content.js);
+# tüm sayfalar son kayıttan birkaç dakika sonra tek seferde yeniden kurulur (.github/workflows/catalog.yml).
 
 backend:
   name: github
@@ -8,6 +9,16 @@ backend:
   branch: main
   base_url: https://ozmaksan-cms-auth.ozmaksantech.workers.dev
   auth_endpoint: auth
+  # GitHub izni: yalnızca açık (public) depolar
+  auth_scope: public_repo
+  # Kayıt başına build YOK: [CF-Pages-Skip] (mesajın BAŞINDA olmalı) Cloudflare'i, [skip netlify] Netlify'ı atlatır.
+  # Yayın: GitHub Action son kayıttan birkaç dakika sonra tek build aldırır (art arda 20 kayıt = 1 build).
+  commit_messages:
+    create: "[CF-Pages-Skip] Panel: yeni {{collection}} “{{slug}}” [skip netlify]"
+    update: "[CF-Pages-Skip] Panel: {{collection}} “{{slug}}” güncellendi [skip netlify]"
+    delete: "[CF-Pages-Skip] Panel: {{collection}} “{{slug}}” silindi [skip netlify]"
+    uploadMedia: "[CF-Pages-Skip] Panel: dosya yüklendi “{{path}}” [skip netlify]"
+    deleteMedia: "[CF-Pages-Skip] Panel: dosya silindi “{{path}}” [skip netlify]"
 
 local_backend: true
 
@@ -22,7 +33,7 @@ collections:
   - name: products
     label: "1 · Ürünler"
     label_singular: Ürün
-    description: "Yayınla = GitHub'a kayıt. Site saniyeler içinde güncellenir; Netlify/CF deploy olmaz, kredi harcanmaz. Kalın yazı: B."
+    description: "Yayınla = GitHub'a kayıt (ücretsiz). Değişiklik sitede saniyeler içinde görünür; tüm sayfalar birkaç dakika sonra otomatik yenilenir. Kalın yazı: B."
     folder: content/products
     create: true
     delete: true

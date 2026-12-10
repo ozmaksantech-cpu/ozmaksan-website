@@ -12,13 +12,12 @@
     return m ? m[1] : "tr";
   }
 
+  // Aynı sayfanın dil karşılığı (uzantısız adres): /kurumsal veya /kurumsal.html → "kurumsal"; ana sayfa → ""
   function pageFile() {
     var parts = location.pathname.split("/").filter(Boolean);
-    var last = parts[parts.length - 1] || "index.html";
-    if (/\.html$/.test(last)) return last;
-    // Netlify uzantısız adresi de sunar (/kurumsal → kurumsal.html): aynı sayfanın dil karşılığına gidilsin
-    if (/^[a-z0-9-]+$/i.test(last)) return last + ".html";
-    return "index.html";
+    var last = (parts[parts.length - 1] || "").replace(/\.html$/i, "");
+    if (!last || last === "index" || !/^[a-z0-9-]+$/i.test(last)) return "";
+    return last;
   }
 
   function setStored(code) {

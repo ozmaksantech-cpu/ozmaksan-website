@@ -27,6 +27,7 @@ _build/_*.html
 .vscode/
 .wrangler/
 
-# Build sırasında üretilir (_build/build-all.mjs)
+# Build sırasında üretilir (_build/build-all.mjs, _build/make-dist.mjs)
 /sitemap.xml
 /robots.txt
+/dist/

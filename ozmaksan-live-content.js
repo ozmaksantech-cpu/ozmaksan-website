@@ -6,9 +6,9 @@
  *  - haber sayfası: başlık, tarih, metin, fotoğraf;
  *  - menü, Ürünler/Haberler listeleri, ana sayfa: content/catalog.json'a göre yeni ürün/haber eklenir,
  *    silinen çıkar, sıra güncellenir;
- *  - panelden yeni eklenen ürün/haberin henüz HTML dosyası yoktur: Netlify 404.html'i gösterir, bu betik
+ *  - panelden yeni eklenen ürün/haberin henüz HTML dosyası yoktur: sunucu 404.html'i gösterir, bu betik
  *    adresteki urun-/haber- adını katalogda bulup sayfayı şablondan kurar.
- * Yeni yüklenen görsel/PDF henüz Netlify'da olmadığından GitHub'dan (raw / jsDelivr) gösterilir.
+ * Yeni yüklenen görsel/PDF sonraki build'e kadar sitede olmadığından GitHub'dan (raw / jsDelivr) gösterilir.
  *
  * Dil desteği: sayfa /en /ru /ar altındaysa, GitHub'dan gelen (kaynağı
  * her zaman Türkçe olan) metin önce content/i18n/cache.<dil>.json içindeki
@@ -670,8 +670,9 @@
 
   /* ---- Katalog: menü ve listeler (yeni ürün/haber eklenir, silinen çıkar, sıra güncellenir) ---- */
 
-  var productHref = function (slug) { return "urun-" + slug + ".html"; };
-  var newsHref = function (slug) { return "haber-" + slug + ".html"; };
+  // Uzantısız adresler (build.mjs link() ile aynı): urun-x, haber-y
+  var productHref = function (slug) { return "urun-" + slug; };
+  var newsHref = function (slug) { return "haber-" + slug; };
 
   // build.mjs productsInOrder ile aynı: kategori sırası → alt grup (ilk görünüş sırası) → "sıra" alanı
   function groupBySub(items) {
@@ -943,7 +944,7 @@
         var list = (raw && (kind === "product" ? raw.products : raw.news)) || [];
         if (!list.length) return;
         var still = list.some(function (x) { return x && (x.slug === slug || x.file === file); });
-        if (!still) location.replace(kind === "product" ? "urunler.html" : "haberler.html");
+        if (!still) location.replace(kind === "product" ? "urunler" : "haberler");
       })
       .catch(noop);
   }
@@ -1003,11 +1004,12 @@
     frag.querySelectorAll("[data-live-list]").forEach(function (el) { el.setAttribute("data-exclude", slug); });
     box.parentNode.replaceChild(frag, box);
     // Dil seçici ve üst menü bu sayfaya göre
-    var page = (kind === "product" ? "urun-" : "haber-") + slug + ".html";
+    var page = (kind === "product" ? "urun-" : "haber-") + slug;
     document.querySelectorAll(".lang-menu a[href]").forEach(function (a) {
-      a.setAttribute("href", a.getAttribute("href").replace(/404\.html$/, page));
+      a.setAttribute("href", a.getAttribute("href").replace(/404(\.html)?$/, page));
     });
-    var navLink = document.querySelector('.main-nav a[href$="' + (kind === "product" ? "urunler.html" : "haberler.html") + '"]');
+    var navPage = kind === "product" ? "urunler" : "haberler";
+    var navLink = document.querySelector('.main-nav a[href="' + navPage + '"], .main-nav a[href$="/' + navPage + '"], .main-nav a[href$="' + navPage + '.html"]');
     if (navLink) navLink.classList.add("active");
     var brand = meta.brand || "ÖZMAKSAN";
     if (kind === "product") {

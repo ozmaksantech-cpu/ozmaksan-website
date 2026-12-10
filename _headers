@@ -1,0 +1,19 @@
+# Cloudflare Pages yanıt başlıkları.
+# DİKKAT: Bir adrese birden fazla kural uyarsa Cloudflare aynı adlı başlıkların değerlerini virgülle birleştirir;
+# bu yüzden aynı başlığı (ör. Cache-Control, X-Frame-Options) birbiriyle çakışan iki kurala yazmayın.
+
+# Tüm site: temel güvenlik başlıkları (başka sitelerin sayfayı çerçeveye almasını engeller, tür tahminini kapatır)
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+
+# Yönetim paneli: arama motorlarına kapalı, her açılışta güncel ayar dosyası
+/admin/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-cache
+
+# Görseller ve video: tarayıcı 1 hafta önbellekte tutar
+/assets/media/*
+  Cache-Control: public, max-age=604800
