@@ -180,6 +180,7 @@
   "cat.productCount": "{count} منتج",
   "nav.allProducts": "جميع المنتجات",
   "nav.productsMenu": "فتح فئات المنتجات",
+  "nav.back": "العودة",
   "page.sectors": "القطاعات",
   "page.sectorsTitle": "القطاعات التي نقدم خدماتنا لها <em></em>",
   "page.sectorsDesc": "تقدم شركة «أوزماكسان»، بفضل مجموعتها الواسعة من المنتجات وخبرتها الهندسية، حلولاً موثوقة وفعالة ومستدامة تلبي احتياجات مختلف الصناعات من الحرارة والبخار والطاقة.",
@@ -196,7 +197,11 @@
   "aria.hero": "مقدمة عامة",
   "aria.exportMap": "{brand} ihracat haritası",
   "alt.certsBanner": "شعارات شهادات واعتمادات {brand}",
-  "alt.homeAbout": "منشأة إنتاج {brand} في غازي عنتاب ولوحات التحكم",
+  "alt.homeAbout": "منشأة إنتاج {brand} في غازي عنتاب",
   "aria.prev": "السابق",
-  "aria.next": "التالي"
+  "aria.next": "التالي",
+  "notfound.title": "لم يتم العثور على الصفحة",
+  "notfound.desc": "قد تكون الصفحة التي تبحث عنها قد تم نقلها أو تغيير اسمها أو إزالتها.",
+  "notfound.home": "الصفحة الرئيسية",
+  "notfound.products": "تصفح المنتجات"
 }
