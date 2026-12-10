@@ -68,6 +68,8 @@ jobs:
 
   publish:
     needs: catalog
+    # Katalog/çeviri adımı hata verse de site yayınlanır; yeni kayıtla iptal edilen çalışma yayınlamaz
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - name: Wait for more panel saves

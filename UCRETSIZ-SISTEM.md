@@ -80,8 +80,12 @@ Alan adının DNS'i Cloudflare'de.
 
 ## Netlify (eski)
 
-Site Netlify'dan Cloudflare'e taşındı. `netlify.toml` ve `_build/should-build.sh` yedek olarak duruyor.
-Netlify'da **Stop builds** açık olmalı. Alan adı taşındıktan sonra Netlify sitesi silinebilir.
+Site Netlify'dan Cloudflare'e taşındı. `netlify.toml` yedek olarak duruyor.
+
+`_build/should-build.sh`, Netlify'ın hiçbir push'ta kendiliğinden build almasını engeller, böylece Netlify kredisi harcanmaz.
+Netlify'da yeniden yayın gerekirse commit mesajına `[netlify build]` yazılır.
+
+Ek güvence için Netlify'da **Stop builds** de açılabilir. Alan adı taşındıktan sonra Netlify sitesi silinebilir.
 
 ## Yerel geliştirme
 

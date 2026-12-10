@@ -17,6 +17,13 @@ if git log -1 --pretty=%B "$REF" 2>/dev/null | grep -qi "\[netlify build\]"; the
   exit 1
 fi
 
+# Aralık 2026: site Cloudflare Pages'e taşındı (UCRETSIZ-SISTEM.md). Netlify hiçbir push'ta kendiliğinden build almaz;
+# böylece Netlify kredisi harcanmaz. Netlify'da yeniden yayın gerekirse commit mesajına [netlify build] yazın.
+if [ "${NETLIFY_AUTO_BUILD:-0}" != "1" ]; then
+  echo "Skipping build: site is hosted on Cloudflare Pages (force with [netlify build])"
+  exit 0
+fi
+
 # Önceki commit yoksa (ilk commit / sığ klon) karar verilemez → güvenli taraf: build
 if ! git rev-parse -q --verify "${REF}^" >/dev/null 2>&1; then
   echo "Building: parent commit not available"
