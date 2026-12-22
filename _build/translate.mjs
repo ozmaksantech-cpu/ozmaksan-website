@@ -1,6 +1,7 @@
 /**
  * Türkçe içeriği EN / RU / AR'ye çevirir, önbelleğe yazar.
- * Netlify: DEEPL_API_KEY ortam değişkeni (önerilen).
+ * GitHub Actions: DEEPL_API_KEY gizli değişkeni. Yalnız ücretsiz anahtar (":fx" ile biter) kullanılır;
+ * ücretli (Pro) anahtar ücret çıkarmasın diye yok sayılır.
  * Yoksa MyMemory (günlük limit) kullanılır; önbellek git'te tutulur.
  */
 import fs from "node:fs";
@@ -173,11 +174,25 @@ export function collectStrings() {
   return [...set];
 }
 
+// Ücret çıkmasın: yalnız ücretsiz DeepL anahtarı (":fx" ile biter) kullanılır. Ücretli (Pro) anahtar girilirse
+// DeepL atlanır, sıradaki ücretsiz çeviri yolları denenir ve Actions çalıştırmasına uyarı düşülür.
+let deeplKeyWarned = false;
+export function freeDeeplKey() {
+  const key = (process.env.DEEPL_API_KEY || "").trim();
+  if (!key) return "";
+  if (key.endsWith(":fx")) return key;
+  if (!deeplKeyWarned) {
+    deeplKeyWarned = true;
+    console.log("::warning::DEEPL_API_KEY ücretsiz (:fx) anahtar değil; ücret çıkmasın diye DeepL kullanılmadı.");
+  }
+  return "";
+}
+
 async function deeplTranslate(text, lang, sourceLang = "TR") {
-  const key = process.env.DEEPL_API_KEY;
+  const key = freeDeeplKey();
   if (!key) return null;
   const target = DEEPL_LANG[lang];
-  const base = key.endsWith(":fx") ? "https://api-free.deepl.com" : "https://api.deepl.com";
+  const base = "https://api-free.deepl.com";
   const send = (withContext) =>
     fetch(`${base}/v2/translate`, {
       method: "POST",
@@ -353,7 +368,7 @@ async function main() {
   }
 
   console.log("Translate: çevrilecek metin:", pending);
-  const delay = process.env.DEEPL_API_KEY ? 120 : 250;
+  const delay = freeDeeplKey() ? 120 : 250;
 
   for (const lang of TARGET_LOCALES) {
     const cache = loadCache(lang);
