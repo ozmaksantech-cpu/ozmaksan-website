@@ -536,9 +536,9 @@
 
 # >>> eski-site dinamik (otomatik üretildi: gen-old-site-redirects.mjs)
 # Eski sitenin Türkçe karakterli ürün/grup/haber adresleri (kimliğe göre) — eşleşme kodlamadan bağımsız
-/urunler/:g/:gn/:id/:ad                                         /eski-adres/tr/urun/:id                                         301
-/products/:g/:gn/:id/:ad                                        /eski-adres/en/urun/:id                                         301
-/ru/products/:g/:gn/:id/:ad                                     /eski-adres/ru/urun/:id                                         301
+/urunler/:grup/:kat/:id/:ad                                     /eski-adres/tr/urun/:id                                         301
+/products/:grup/:kat/:id/:ad                                    /eski-adres/en/urun/:id                                         301
+/ru/products/:grup/:kat/:id/:ad                                 /eski-adres/ru/urun/:id                                         301
 /urun-gruplarimiz/:id/:ad                                       /eski-adres/tr/grup/:id                                         301
 /product-groups/:id/:ad                                         /eski-adres/en/grup/:id                                         301
 /ru/product-groups/:id/:ad                                      /eski-adres/ru/grup/:id                                         301
