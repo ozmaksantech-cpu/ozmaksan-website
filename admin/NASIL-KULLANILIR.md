@@ -1,7 +1,7 @@
 # Personel için — panel kullanımı
 
 Adres: sitenin adresi + **/admin/** — ör. **https://ozmaksan.pages.dev/admin/**
-(alan adı bağlanınca **https://www.ozmaksan.com.tr/admin/**)
+(alan adı bağlanınca **https://ozmaksan.com.tr/admin/**)
 
 ## Giriş
 1. **Login with GitHub** butonuna basın
