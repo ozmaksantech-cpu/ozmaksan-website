@@ -6,7 +6,7 @@
 //  3. Netlify build'i: URL (Netlify'ın verdiği ana adres)
 //  4. Cloudflare Pages build'i: CF_PAGES_URL dağıtıma özel adrestir (abc123.ozmaksan.pages.dev) → proje adresi (ozmaksan.pages.dev)
 //  5. Yerel build: FALLBACK_URL
-export const PRODUCTION_URL = "";
+export const PRODUCTION_URL = "https://ozmaksan.com.tr";
 const FALLBACK_URL = "https://ozmaksan.pages.dev";
 
 const clean = (u) => String(u || "").trim().replace(/\/+$/, "");
