@@ -188,10 +188,37 @@ function productsInOrder() {
    Masaüstü: solda kategoriler, ortada seçili kategorinin ürünleri, sağda üzerine gelinen ürünün önizlemesi.
    Mobil (≤1150 px): kayan katmanlar — Menü → Ürünler (kategoriler) → Kategori (ürünler). */
 const CHEVRON = '<svg class="chev" viewBox="0 0 6 10" aria-hidden="true"><path d="M1 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// Mobil katmanlardaki geri düğmesi (Ürünler çekmecesi ve Anasayfa alt menüsü)
+const navBack = (label) =>
+  `<button type="button" class="nav-back" aria-label="${escAttr(t("nav.back"))}: ${escAttr(label)}">${CHEVRON}<span>${esc(label)}</span></button>`;
+
+/* Başlıktaki "Anasayfa" alt menüsü (müşteri isteği: kullanıcı başlıkları bir listede görmezse yok sanıyor).
+   Bölümlere doğrudan gider: Hakkımızda/Tarihçe/Üretim Anlayışımız/Kurumsal Yaklaşımımız → Kurumsal sayfasındaki başlık,
+   Sektörler → Sektörler sayfası ("Tüm Sektörleri Keşfedin" ile aynı), İhracat ve Merak Edilenler → ana sayfadaki bölüm.
+   Ürünler çekmecesinden ayrı ve basit: masaüstünde küçük açılır liste, mobilde (≤1150 px) kayan katman. Durumu ozmaksan-animations.js yönetir. */
+function homeSub(mode) {
+  const homeLabel = nav.find((n) => n.href === "index")?.label || t("nav.home");
+  const items = [
+    [t("home.aboutLabel"), `${link(mode, "kurumsal")}#hakkimizda`],
+    [t("history.label"), `${link(mode, "kurumsal")}#tarihce`],
+    [t("page.values"), `${link(mode, "kurumsal")}#uretim-anlayisimiz`],
+    [t("corporate.sectionLabel"), `${link(mode, "kurumsal")}#kurumsal-yaklasimimiz`],
+    [t("home.sectors"), link(mode, "sektorler")],
+    [t("home.export"), `${link(mode, "index")}#ihracat`],
+    [String(t("home.faqTitle")).replace(/<[^>]*>/g, ""), `${link(mode, "index")}#sss`],
+  ];
+  return `<div class="nav-sub" id="nav-sub-home">
+          <div class="nav-layer-head">${navBack(t("aria.menu"))}</div>
+          <a class="nav-sub-all" href="${link(mode, "index")}">${esc(homeLabel)} ${ICON.arrow}</a>
+          <ul class="nav-sub-list" aria-label="${escAttr(homeLabel)}">
+            ${items.map(([label, href]) => `<li><a href="${href}">${esc(label)}</a></li>`).join("\n            ")}
+          </ul>
+        </div>`;
+}
+
 function productsDrawer(mode) {
   const productsLabel = nav.find((n) => n.href === "urunler")?.label || t("nav.products");
-  const back = (label) =>
-    `<button type="button" class="nav-back" aria-label="${escAttr(t("nav.back"))}: ${escAttr(label)}">${CHEVRON}<span>${esc(label)}</span></button>`;
+  const back = navBack;
   // Tüm kategoriler basılır; ürünü olmayan kategori gizli kalır. Panelden ürün eklenip silinince
   // ozmaksan-live-content.js listeleri content/catalog.json'a göre build beklemeden günceller.
   const cats = categories.map((c) => ({ c, items: products.filter((p) => p.category === c.key) }));
@@ -239,6 +266,13 @@ function header(mode, active, pageSlug = active) {
   const links = nav
     .map((n) => {
       const a = `<a href="${link(mode, n.href)}"${n.href === active ? ' class="active"' : ""}>${esc(n.label)}</a>`;
+      // "has-drawer" sınıfı yalnızca Ürünler'de: animations.js çekmeceyi bu sınıfla bulur
+      if (n.href === "index") {
+        return `<div class="nav-item has-sub">
+        ${a}<button type="button" class="nav-sub-toggle" aria-expanded="false" aria-controls="nav-sub-home" aria-label="${escAttr(t("nav.homeMenu"))}">${CARET}</button>
+        ${homeSub(mode)}
+      </div>`;
+      }
       if (n.href !== "urunler") return a;
       return `<div class="nav-item has-drawer">
         ${a}<button type="button" class="nav-drawer-toggle" aria-expanded="false" aria-controls="nav-drawer" aria-label="${escAttr(t("nav.productsMenu"))}">${CARET}</button>
@@ -542,7 +576,7 @@ function homeMain(mode) {
       </div>
     </section>
 
-    <section class="section">
+    <section class="section" id="sss">
       <div class="container faq-grid">
         <div class="faq-intro">
           <span class="section-label">${esc(t("home.faqAbbr"))}</span>
@@ -751,7 +785,7 @@ function kurumsalMain(mode) {
     : "";
 
   return `    ${pageHero(mode, t("page.corporate"), t("page.corporateTitle"), t("page.corporateDesc"), "corporate-wide.jpg", "heroCorporate")}
-    <section class="section about">
+    <section class="section about" id="hakkimizda">
       <div class="container about-grid">
         <div class="about-visual">
           <div class="about-img-stack"><img src="${asset(mode, pageMedia?.corporateAbout || "assets/media/factory-2026.jpg")}" alt="${escAttr(t("page.factoryAlt"))}" loading="lazy" /></div>
@@ -765,7 +799,7 @@ function kurumsalMain(mode) {
       </div>
     </section>
     ${historySection}
-    <section class="section sectors">
+    <section class="section sectors" id="uretim-anlayisimiz">
       <div class="container">
         ${sectionHead(t("page.values"), t("page.valuesTitle"))}
         <div class="value-grid">
@@ -773,7 +807,7 @@ function kurumsalMain(mode) {
         </div>
       </div>
     </section>
-    <section class="section process">
+    <section class="section process" id="kurumsal-yaklasimimiz">
       <div class="container">
         ${sectionHead(t("corporate.sectionLabel"), t("corporate.sectionTitle"))}
         <div class="mission-grid">
@@ -932,10 +966,8 @@ function iletisimMain(mode) {
           <p class="contact-form-honeypot" hidden aria-hidden="true">
             <label>Bot: <input name="_honey" tabindex="-1" autocomplete="off" /></label>
           </p>
-          <span hidden data-contact-msg="success">${esc(t("contact.success"))}</span>
           <span hidden data-contact-msg="error">${esc(t("contact.error"))}</span>
           <span hidden data-contact-msg="sending">${esc(t("contact.sending"))}</span>
-          <div class="contact-form-status" hidden role="status" aria-live="polite"></div>
           <h3>${esc(t("contact.form"))}</h3>
           <div class="form-row">
             <label>${esc(t("contact.name"))}<input type="text" name="name" required placeholder="${escAttr(t("contact.namePh"))}" autocomplete="name" /></label>
@@ -947,7 +979,16 @@ function iletisimMain(mode) {
           </div>
           <label>${esc(t("contact.subject"))}<input type="text" name="subject" placeholder="${escAttr(t("contact.subjectPh"))}" /></label>
           <label>${esc(t("contact.message"))}<textarea name="message" rows="4" placeholder="${escAttr(t("contact.messagePh"))}"></textarea></label>
+          <div class="contact-form-status" hidden role="status" aria-live="polite"></div>
           <button type="submit" class="btn btn-primary btn-lg btn-full">${esc(t("cta.sendQuote"))} ${ICON.arrow}</button>
+          <div class="contact-form-done">
+            <div class="cf-done-inner">
+              <svg class="cf-check" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="25" /><path d="M17 29.5l7.5 7.5L40 21" /></svg>
+              <h3 class="cf-done-title" tabindex="-1">${esc(t("contact.successTitle"))}</h3>
+              <p class="cf-done-text">${esc(t("contact.success"))}</p>
+              <button type="button" class="btn btn-outline cf-again">${esc(t("contact.sendAnother"))}</button>
+            </div>
+          </div>
         </form>
       </div>
       <div class="container map-wrap">
@@ -1008,6 +1049,45 @@ function ctaBand(mode) {
     </section>`;
 }
 
+/* Google'daki site adı ve logo: kök ana sayfada WebSite + Organization yapılandırılmış verisi.
+   Google site adını yalnızca alan adının kök ana sayfasından okur (/en/ gibi alt klasörlerden değil). */
+const ldJson = (data) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`;
+function homeStructuredData() {
+  const home = `${SITE_URL}/`;
+  const brand = String(company.brand || "").trim();
+  // Yedek adlar: OZMAKSAN, Özmaksan (Google tercih edilen adı kullanamazsa)
+  const alternateName = [
+    brand.normalize("NFD").replace(/[\u0300-\u036f]/g, ""),
+    brand.charAt(0) + brand.slice(1).toLocaleLowerCase("tr"),
+  ].filter((n, i, all) => n && n !== brand && all.indexOf(n) === i);
+  const sameAs = Object.values(company.social || {}).filter((u) => /^https:\/\//i.test(String(u || "")));
+  const phone = (company.phones || [])[0] || company.mobile;
+  const org = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": `${home}#organization`,
+    name: brand,
+    url: home,
+    logo: absUrl("assets/media/logo-cropped.png"),
+  };
+  if (company.legalName) org.legalName = company.legalName;
+  if (company.founded) org.foundingDate = String(company.founded);
+  if (company.email) org.email = company.email;
+  if (phone) org.telephone = phone;
+  if (sameAs.length) org.sameAs = sameAs;
+  const site = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${home}#website`,
+    name: brand,
+    url: home,
+    inLanguage: locale.htmlLang,
+    publisher: { "@id": `${home}#organization` },
+  };
+  if (alternateName.length) site.alternateName = alternateName;
+  return [ldJson(site), ldJson(org)].join("\n  ");
+}
+
 /* ---------- static HTML doc wrapper ---------- */
 function staticDoc({ title, description, active, main, pageSlug = active, extraHead = "", image = "", ogType = "website" }) {
   const cssHref = relRoot ? `${relRoot}/ozmaksan-corporate.css` : "ozmaksan-corporate.css";
@@ -1020,6 +1100,8 @@ function staticDoc({ title, description, active, main, pageSlug = active, extraH
     pageSlug === "iletisim"
       ? `<script src="${relRoot ? `${relRoot}/ozmaksan-contact-form.js` : "ozmaksan-contact-form.js"}"></script>`
       : "";
+  // Teklif formu FormSubmit'e gider: bağlantı sayfa açılırken hazırlanır, gönderimde DNS/TLS beklenmez
+  const contactHead = pageSlug === "iletisim" ? `<link rel="preconnect" href="https://formsubmit.co" crossorigin />` : "";
   // Arama motoru + paylaşım önizlemesi (WhatsApp, LinkedIn…). 404 sayfasında yok (noindex).
   const selfUrl = SITE_URL + sitePath(localeCode, pageSlug);
   const seoHead = pageSlug === "404" ? "" : [
@@ -1035,6 +1117,7 @@ function staticDoc({ title, description, active, main, pageSlug = active, extraH
     `<meta property="og:locale" content="${OG_LOCALE[localeCode] || "tr_TR"}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
   ].join("\n  ");
+  const ldHead = pageSlug === "index" && localeCode === "tr" ? homeStructuredData() : "";
   return `<!DOCTYPE html>
 <html lang="${locale.htmlLang}" dir="${locale.dir}">
 <head>
@@ -1044,11 +1127,13 @@ function staticDoc({ title, description, active, main, pageSlug = active, extraH
   <title>${esc(title)}</title>
   <meta name="description" content="${escAttr(description)}" />
   ${seoHead}
+  ${ldHead}
   <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/media/icons/icon-192.png" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  ${contactHead}
   <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="${cssHref}" />
   <script>

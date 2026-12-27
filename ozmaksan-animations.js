@@ -24,6 +24,12 @@
   const catBtns = drawer ? [...drawer.querySelectorAll(".nav-cat-btn")] : [];
   const panels = drawer ? [...drawer.querySelectorAll(".nav-cat-panel")] : [];
   const preview = drawer?.querySelector(".nav-preview");
+  // "Anasayfa" alt menüsü (bölümlere bağlantılar): çekmeceden ayrı, basit liste. "has-drawer" sınıfı yok, yukarıdaki seçiciye takılmaz.
+  const subItem = nav?.querySelector(".nav-item.has-sub");
+  const sub = subItem?.querySelector(".nav-sub");
+  const subToggle = subItem?.querySelector(".nav-sub-toggle");
+  const homeLink = subItem?.querySelector(":scope > a");
+  const subLinks = sub ? [...sub.querySelectorAll(".nav-sub-list a")] : [];
   const desktopMq = window.matchMedia("(min-width: 1151px)");
   const isDesktop = () => desktopMq.matches;
   const isRtl = () => getComputedStyle(document.documentElement).direction === "rtl";
@@ -35,7 +41,7 @@
   const pageParts = [...document.body.children].filter((el) => el !== header && el !== overlay && !/^(SCRIPT|NOSCRIPT|TEMPLATE|STYLE|LINK)$/.test(el.tagName));
   let lastPointer = "mouse";
   let activeCat = null;
-  let openTimer, closeTimer, catTimer, catResetTimer, navResetTimer;
+  let openTimer, closeTimer, catTimer, catResetTimer, navResetTimer, subOpenTimer, subCloseTimer;
 
   document.addEventListener("pointerdown", (e) => { lastPointer = e.pointerType; }, true);
 
@@ -71,10 +77,14 @@
   function syncInert() {
     const mobile = !isDesktop();
     const drawerOpen = mobile && isOpen(drawerItem);
+    const subOpen = mobile && !drawerOpen && isOpen(subItem);
     const catOpen = drawerOpen && !!activeCat;
-    if (mnavBody) [...mnavBody.children].forEach((el) => { if (el !== drawerItem) el.inert = drawerOpen; });
+    const layerItem = drawerOpen ? drawerItem : subOpen ? subItem : null;
+    if (mnavBody) [...mnavBody.children].forEach((el) => { el.inert = !!layerItem && el !== layerItem; });
     if (productsLink) productsLink.inert = drawerOpen;
     if (drawerToggle) drawerToggle.inert = drawerOpen;
+    if (homeLink) homeLink.inert = subOpen;
+    if (subToggle) subToggle.inert = subOpen;
     if (catsLayer) catsLayer.inert = catOpen;
   }
 
@@ -96,6 +106,7 @@
     clearTimeout(closeTimer);
     clearTimeout(catResetTimer);
     const was = isOpen(drawerItem);
+    if (open) setSub(false);
     drawerItem.classList.toggle("open", open);
     drawerToggle?.setAttribute("aria-expanded", String(open));
     if (open && !was) setCat(isDesktop() ? currentCat() || visibleCats()[0]?.dataset.cat : null);
@@ -115,7 +126,25 @@
     clearTimeout(catResetTimer);
     drawerItem?.classList.remove("open");
     drawerToggle?.setAttribute("aria-expanded", "false");
+    subItem?.classList.remove("open");
+    subToggle?.setAttribute("aria-expanded", "false");
     setCat(null);
+  }
+
+  /* Anasayfa alt menüsü: masaüstünde başlığın alt kenarından açılan küçük liste, mobilde kayan katman */
+  function setSub(open, { focus = false } = {}) {
+    if (!subItem) return;
+    clearTimeout(subOpenTimer);
+    clearTimeout(subCloseTimer);
+    if (open) {
+      setDrawer(false);
+      // Liste başlık çubuğunun alt kenarında başlasın (Ürünler çekmecesi gibi); aradaki boşluk fareyle geçilirken kapanmaz
+      if (isDesktop() && header) sub.style.setProperty("--sub-gap", `${Math.max(0, Math.round(header.getBoundingClientRect().bottom - subItem.getBoundingClientRect().bottom))}px`);
+    }
+    subItem.classList.toggle("open", open);
+    subToggle?.setAttribute("aria-expanded", String(open));
+    syncInert();
+    if (open && focus) focusEl(isDesktop() ? subLinks[0] : sub.querySelector(".nav-back"));
   }
 
   function setNav(open, { focus = false } = {}) {
@@ -132,7 +161,7 @@
   }
 
   function closeAll() {
-    [openTimer, closeTimer, catTimer].forEach(clearTimeout);
+    [openTimer, closeTimer, catTimer, subOpenTimer, subCloseTimer].forEach(clearTimeout);
     setNav(false);
     clearTimeout(navResetTimer);
     resetLayers();
@@ -152,9 +181,15 @@
       setDrawer(true, { focus: e.detail === 0 });
       return;
     }
+    if (a === homeLink && !isDesktop() && plain) {
+      e.preventDefault();
+      setSub(true, { focus: e.detail === 0 });
+      return;
+    }
     if (plain) {
       setNav(false);
       setDrawer(false);
+      setSub(false);
     }
   });
 
@@ -271,6 +306,9 @@
       } else if (isOpen(drawerItem)) {
         setDrawer(false);
         focusEl(productsLink);
+      } else if (isOpen(subItem)) {
+        setSub(false);
+        focusEl(homeLink);
       } else {
         setNav(false);
         focusEl(toggle);
@@ -279,7 +317,57 @@
       const inside = drawerItem.contains(document.activeElement);
       setDrawer(false);
       if (inside) focusEl(drawerToggle);
+    } else if (isOpen(subItem)) {
+      const inside = subItem.contains(document.activeElement);
+      setSub(false);
+      if (inside) focusEl(subToggle);
     }
+  });
+
+  /* ── Anasayfa alt menüsü olayları ── */
+  subToggle?.addEventListener("click", (e) => {
+    const keyboard = e.detail === 0;
+    // Farede liste üzerine gelince zaten açılır; tıklama onu kapatmasın
+    if (isDesktop() && !keyboard && lastPointer === "mouse") setSub(true);
+    else setSub(!isOpen(subItem), { focus: keyboard });
+  });
+  subItem?.addEventListener("pointerenter", (e) => {
+    if (!isDesktop() || e.pointerType !== "mouse") return;
+    clearTimeout(subCloseTimer);
+    if (!isOpen(subItem)) {
+      clearTimeout(subOpenTimer);
+      subOpenTimer = setTimeout(() => setSub(true), 90);
+    }
+  });
+  subItem?.addEventListener("pointerleave", (e) => {
+    if (!isDesktop() || e.pointerType !== "mouse") return;
+    clearTimeout(subOpenTimer);
+    if (isOpen(subItem)) subCloseTimer = setTimeout(() => setSub(false), 280);
+  });
+  // Klavye (masaüstü): "Anasayfa" veya oku üzerinde ↓ listeyi açar; listede ↑/↓, Home/End gezinir
+  [homeLink, subToggle].forEach((el) => el?.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowDown" || !isDesktop()) return;
+    e.preventDefault();
+    setSub(true, { focus: true });
+  }));
+  sub?.addEventListener("keydown", (e) => {
+    if (!isDesktop()) return;
+    const i = subLinks.indexOf(document.activeElement);
+    const n = subLinks.length;
+    const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: n - 1 }[e.key];
+    if (i < 0 || to === undefined) return;
+    e.preventDefault();
+    focusEl(subLinks[(to + n) % n]);
+  });
+  sub?.querySelector(".nav-back")?.addEventListener("click", () => {
+    setSub(false);
+    focusEl(homeLink);
+  });
+  document.addEventListener("click", (e) => {
+    if (isDesktop() && isOpen(subItem) && !subItem.contains(e.target)) setSub(false);
+  });
+  subItem?.addEventListener("focusout", (e) => {
+    if (isDesktop() && isOpen(subItem) && e.relatedTarget && !subItem.contains(e.relatedTarget)) setSub(false);
   });
 
   // Masaüstü/mobil sınırı geçilince (pencere boyutu, cihaz döndürme) her şey kapanır
@@ -292,7 +380,7 @@
   let lastScroll = window.scrollY;
   const onScroll = () => {
     const y = window.scrollY;
-    const menuOpen = document.body.classList.contains("nav-open") || isOpen(drawerItem);
+    const menuOpen = document.body.classList.contains("nav-open") || isOpen(drawerItem) || isOpen(subItem);
     header?.classList.toggle("is-scrolled", y > 40);
     header?.classList.toggle("is-hidden", !menuOpen && y > lastScroll && y > 400);
     lastScroll = y;
@@ -300,15 +388,19 @@
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
-  /* ── Ürünler sayfası: #kategori ile gelinince o kategorinin ilk ürün kartına kaydır ── */
-  // Görseller yüklenince yerleşim kayabildiği için sayfa yüklendiğinde konumu tekrar düzelt
-  const categoryTarget = () => {
+  /* ── #bağlantı ile gelinince hedefe kaydır: Ürünler sayfasında #kategori (o kategorinin ilk ürün kartı), menüdeki
+     Anasayfa listesinden gelinen bölümler (#tarihce, #ihracat, #sss…). Görseller yüklenince yerleşim kayabildiği için
+     sayfa yüklendiğinde konum tekrar düzeltilir; ziyaretçi bu arada kendisi kaydırdıysa dokunulmaz. */
+  const hashTarget = () => {
     const id = decodeURIComponent(location.hash.slice(1));
     const el = id && document.getElementById(id);
-    return el && el.matches(".product-tile") ? el : null;
+    return el && el.matches(".product-tile, section[id]") ? el : null;
   };
-  if (categoryTarget()) {
-    window.addEventListener("load", () => categoryTarget()?.scrollIntoView({ block: "start" }));
+  if (hashTarget()) {
+    let userMoved = false;
+    const moved = () => { userMoved = true; };
+    ["wheel", "touchstart", "keydown", "mousedown"].forEach((ev) => window.addEventListener(ev, moved, { once: true, passive: true }));
+    window.addEventListener("load", () => { if (!userMoved) hashTarget()?.scrollIntoView({ block: "start" }); });
   }
 
   /* ── Language dropdown ── */
