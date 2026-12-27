@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { loadLocalizedData } from "./i18n-loader.mjs";
 import { LOCALES, getLocale } from "./locales.mjs";
@@ -1049,6 +1050,18 @@ function ctaBand(mode) {
     </section>`;
 }
 
+/* Stil ve kod dosyalarının adresine içeriğin kısa özeti eklenir (ör. ozmaksan-corporate.css?v=3f2a9c01be).
+   ozmaksan.com.tr'de Cloudflare bu dosyaları tarayıcıda 4 saat saklatır (Browser Cache TTL); dosya değişince adres
+   de değiştiği için ziyaretçi yeni sürümü hemen alır. Dosya değişmezse adres aynı kalır, önbellek boşa gitmez. */
+const assetVersions = new Map();
+function versioned(file) {
+  if (!assetVersions.has(file)) {
+    const hash = crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, file))).digest("hex").slice(0, 10);
+    assetVersions.set(file, hash);
+  }
+  return `${relRoot ? `${relRoot}/${file}` : file}?v=${assetVersions.get(file)}`;
+}
+
 /* Google'daki site adı ve logo: kök ana sayfada WebSite + Organization yapılandırılmış verisi.
    Google site adını yalnızca alan adının kök ana sayfasından okur (/en/ gibi alt klasörlerden değil). */
 const ldJson = (data) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`;
@@ -1090,16 +1103,13 @@ function homeStructuredData() {
 
 /* ---------- static HTML doc wrapper ---------- */
 function staticDoc({ title, description, active, main, pageSlug = active, extraHead = "", image = "", ogType = "website" }) {
-  const cssHref = relRoot ? `${relRoot}/ozmaksan-corporate.css` : "ozmaksan-corporate.css";
-  const animHref = relRoot ? `${relRoot}/ozmaksan-animations.js` : "ozmaksan-animations.js";
-  const mapHref = relRoot ? `${relRoot}/ozmaksan-export-map.js` : "ozmaksan-export-map.js";
-  const langScript = relRoot ? `${relRoot}/ozmaksan-lang.js` : "ozmaksan-lang.js";
-  const liveHref = relRoot ? `${relRoot}/ozmaksan-live-content.js` : "ozmaksan-live-content.js";
+  const cssHref = versioned("ozmaksan-corporate.css");
+  const animHref = versioned("ozmaksan-animations.js");
+  const mapHref = versioned("ozmaksan-export-map.js");
+  const langScript = versioned("ozmaksan-lang.js");
+  const liveHref = versioned("ozmaksan-live-content.js");
   const liveScript = `<script src="${liveHref}" defer></script>`;
-  const contactScript =
-    pageSlug === "iletisim"
-      ? `<script src="${relRoot ? `${relRoot}/ozmaksan-contact-form.js` : "ozmaksan-contact-form.js"}"></script>`
-      : "";
+  const contactScript = pageSlug === "iletisim" ? `<script src="${versioned("ozmaksan-contact-form.js")}"></script>` : "";
   // Teklif formu FormSubmit'e gider: bağlantı sayfa açılırken hazırlanır, gönderimde DNS/TLS beklenmez
   const contactHead = pageSlug === "iletisim" ? `<link rel="preconnect" href="https://formsubmit.co" crossorigin />` : "";
   // Arama motoru + paylaşım önizlemesi (WhatsApp, LinkedIn…). 404 sayfasında yok (noindex).
